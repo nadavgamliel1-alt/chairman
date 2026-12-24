@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'
 const M=x=>`<bdi>${fm(x)}</bdi>`,N=x=>`<bdi>${num(x)}</bdi>`;
 const U={tab:'home',lc:'isr',lt:1,comp:'L',bc:'isr',bt:4,aff:true,pos:'',q:'',menu:'start',bg:'land',own:'',slot:1};
 const F={n:'',st:'',c:'isr',a:'#b3122d',b:'#ffffff',p:'v',cash:50};
-let actk=null,cid=0,slots={},db=null,uid=null,cloud='',timer=null,tt=null;
+let cid=0,slots={},db=null,uid=null,cloud='',timer=null,tt=null;
 
 /* ---------- צבע, סמל, איור ---------- */
 const lum=h=>{const v=[1,3,5].map(i=>{const x=parseInt(h.substr(i,2),16)/255;return x<=.04?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
@@ -59,7 +59,7 @@ function load(s){S=expand(slots[s].j);migrate();U.slot=s;U.t0=slots[s].t;U.tab='
 /* ---------- עזרים למסך ---------- */
 let to;const toast=m=>{if(!m)return;const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(to);to=setTimeout(()=>t.classList.remove('on'),3600)};
 const modal=(h,cl='')=>{const m=$('#modal');m.innerHTML=`<div class="box ${cl}" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false;$('#toast').classList.remove('on');const f=m.querySelector('button');f&&f.focus({preventScroll:true})};
-const close=()=>{if(self.Stage)Stage.mom=0;clearInterval(timer);clearInterval(actk);$('#modal').hidden=true;$('#modal').innerHTML=''};
+const close=()=>{if(self.Stage)Stage.mom=0;clearInterval(timer);$('#modal').hidden=true;$('#modal').innerHTML=''};
 const btn=(a,l,x='',c='b',d='')=>`<button class="${c}" data-a="${a}" data-x="${esc(x)}" ${d}>${l}</button>`;
 const ask=(t,d,a,x,l)=>modal(`<h2>${t}</h2><p>${d}</p><div class="row">${btn(a,l,x)}${btn('close','ביטול','','b o')}</div>`);
 const team=(id,z=22)=>`${crest(S.T[id],z)} <span>${esc(TN(id))}</span>`;
@@ -182,13 +182,14 @@ function rivals(c){const now=S.season*100+S.week,ord=[c.nem,...inLg(S.T[c.id].c,
  return`<div class="wrap"><h2>היריב הגדול של ${esc(TN(c.id))}</h2>${card(c.nem,1)}${c.bet?`<p><b>התערבות פתוחה מול ${esc(riv(c.bet.o).n)}:</b> ${c.bet.v?M(c.bet.v)+' מהכיס':'המפסיד מצטלם בחולצה של השני'}.</p>`:''}
  <p class="mute">יחסים טובים מוזילים שחקנים מהמועדון שלו ומשכנעים אותו לפרוש ממכרזים. מתחת למינוס 60 הוא לא ימכור לך כלום.</p><h2 style="margin-top:28px">שאר הבעלים בליגה</h2><div class="rvg">${ord.slice(1).sort((a,b)=>Math.abs(riv(b).rel)-Math.abs(riv(a).rel)).map(id=>card(id)).join('')}</div>${far.length?`<h2 style="margin-top:28px">מכרים מליגות אחרות</h2><div class="rvg">${far.slice(-12).map(id=>card(id)).join('')}</div>`:''}</div>`}
 function auR(r){if(r&&r.m!=null){const w=r.win;if(w&&S.deal){close();save();dealM();return toast(r.m)}close();save();render();modal(`<h2>${w?'הפטיש ירד: שלך!':'המכרז הסתיים'}</h2><p>${esc(r.m)}</p>${btn('close','להמשיך')}`);return}save();aucM();if(r)toast(r)}
-function aucM(){const a=S.auc,c=club(a.c),m=mk(c,a.m);if(!m){S.auc=null;return close()}const top=auTop(a),me=a.fee*sweet(a),mx=Math.max(top,me,a.min)*1.05,n=auNeed(a,0),j=auNeed(a,1),bad=f=>auCost(a,f)>c.cash?'disabled':'';clearInterval(actk);
- const bar=(v,cl)=>`<div class="bar"><i class="${cl}" style="width:${v/mx*100}%"></i></div>`;
- modal(`<div class="row sp"><h2 style="margin:0">מכרז על ${esc(m.n)}</h2><span class="big" id="ck">${a.dl?'25':''}</span></div><p>${PNM[m.pos]}, גיל ${m.age}, רמה ${m.o}. ${c.mgr?'המאמן אומר: '+opin(c,m)+'. ':''}סיבוב ${Math.min(AMAX,a.rd+1)} מתוך ${AMAX}.</p>
- <div class="auc"><div class="au me">${crest(S.T[c.id],48)}<div><b>אתה</b>${bar(me,'')}</div><b>${a.fee?M(me):'עוד לא הצעת'}</b></div>${a.b.map(x=>{const r=riv(x.t);return`<div class="au ${x.in?'':'out'}">${face(x.t,52)}<div><b>${esc(r.n)}</b> <span class="sm">${RTY[r.t].n}, ${esc(TN(x.t))}</span>${x.in?bar(x.cur,'g'):''}</div>${x.in?`<b>${M(x.cur)}</b>${x.ask?'':btn('aa','לבקש שיפרוש',x.t,'b o s')}`:'<b>פרש</b>'}</div>`}).join('')}</div>
- <h3 style="margin-top:14px">לשפר את ההצעה בלי להעלות מחיר</h3><div class="sw">${[['com','עמלה לסוכן','10% מהמחיר, שווה 7%'],['so','אחוזים ממכירה עתידית','15% למוכר, שווה 8%'],['wg','שכר גבוה יותר','25% תוספת, שווה 10%']].map(([k,l,d])=>`<button data-a="ax" data-x="${k}" class="${a[k]?'on':''}" ${a[k]||(k==='so'&&m.from==null)?'disabled':''}><b>${l}</b><small>${a[k]?'נוסף להצעה':d}</small></button>`).join('')}</div>
- <div class="opt"><button data-a="ab" data-x="0" ${bad(n)}><span>להוביל בקצת</span><small>${fm(n)}</small></button><button data-a="ab" data-x="1" ${bad(j)}><span>קפיצה שמפחידה</span><small>${fm(j)}, אולי מישהו ייבהל</small></button><button data-a="aq"><span>לפרוש מהמכרז</span><small>בקופה ${fm(c.cash)}</small></button></div><ul class="ev" style="height:96px;margin-top:12px" aria-live="polite">${a.log.slice(0,8).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`);
- if(a.dl){let s=25;actk=setInterval(()=>{const e=$('#ck');if(!e||!S||!S.auc)return clearInterval(actk);e.textContent=--s;e.className='big '+(s<9?'bad':'');if(s<=0){clearInterval(actk);auR(auEnd(0,'השעון נגמר. '))}},1000)}}
+const auN=a=>{const q=auOdds(a),p=Math.round(q*100),c=club(a.c),n=a.b.filter(x=>x.in).length;return`<span class="row sp"><b>${!n?'אין מתחרים':q>=.995?'ניצחון בטוח':q<=.005?'כמעט אין סיכוי':'סיכוי לנצח: '+clamp(p,1,99)+'%'}</b><span>${a.v>c.bud.tr?'מעל תקציב ההעברות':''}</span></span><div class="bar"><i class="${q>.66?'ok':q>.33?'':'low'}" style="width:${p}%"></i></div>`};
+function aucM(){const a=S.auc,c=club(a.c),m=mk(c,a.m);if(!m){S.auc=null;return close()}if(a.v==null)a.v=auF(a)*1.1;const f=auF(a),L=a.b.filter(x=>x.in),mx=auMax(a,c),p=v=>Math.round(v/f*100),top=Math.max(91,Math.floor(Math.min(mx/f,Math.max(1.5,...L.map(x=>(x.hi??x.max*1.15)/f*1.05)))*100));a.v=clamp(a.v,a.min,f*top/100);
+ const hd=`<h2>מכרז על ${esc(m.n)}</h2><div class="prs dlb">${prow(m,S.T[m.from??c.id].k,'',`${PNM[m.pos]}, גיל ${m.age}. ${c.mgr?'המאמן: '+opin(c,m):''}`,`<b>${M(f)}</b><small>מחיר מבוקש</small>`)}</div>`,out=btn('aq','לוותר','','b o');
+ if(a.need){const x=L[0],r=riv(x.t),no=auCost(a,a.need)>c.cash;return modal(`${hd}<div class="row rvh" style="margin:16px 0">${face(x.t,84)}<div><b>${esc(r.n)}, ${esc(TN(x.t))}</b><br>הציע יותר ממך: ${M(x.cur)}</div></div><p>${no?`כדי לנצח צריך ${M(a.need)}, ובקופה יש ${M(c.cash)}.`:'המועדון המוכר נותן לך הזדמנות אחת, במחיר גבוה יותר. בלי עוד סיבובים.'}</p><div class="row">${no?'':btn('am','לקנות ב-'+fm(a.need))}${out}</div>`)}
+ modal(`${hd}<h3 style="margin-top:16px">${L.length?'מתחרים בך':'כולם פרשו. הוא שלך במחיר הפתיחה.'}</h3><div class="auc au1">${L.map(x=>{const r=riv(x.t);return`<div class="au">${face(x.t,52)}<div><b>${esc(r.n)}</b><div class="sm mute">${esc(TN(x.t))}<br>יעצור בין ${M(x.lo??x.max*.85)} ל-${M(x.hi??x.max*1.15)}</div></div>${x.ask?'<span class="sm mute">סירב לפרוש</span>':btn('aa','לבקש ויתור',x.t,'b o s')}</div>`}).join('')}</div>
+ ${L.length?slide('au-v','עד כמה אתה מוכן לשלם?',p(a.v),90,top,1,M(a.v),auN(a))+`<p class="sm mute">זו התקרה שלך. תשלם רק קצת יותר ממה שהמתחרה החזק מוכן לתת. בקופה ${M(c.cash)}.</p>
+ <details class="swd" ${a.op?'open':''}><summary>לשפר את הסיכוי בלי להעלות מחיר</summary><div class="sw">${[['com','עמלה לסוכן','עולה 10% מהמחיר, מחזק את ההצעה ב-7%'],['so','אחוזים ממכירה עתידית','15% למוכר, מחזק ב-8%'],['wg','שכר גבוה יותר','25% תוספת לשכר, מחזק ב-10%']].map(([k,l,d])=>`<button data-a="ax" data-x="${k}" class="${a[k]?'on':''}" aria-pressed="${!!a[k]}" ${k==='so'&&m.from==null?'disabled':''}><b>${l}</b><small>${d}</small></button>`).join('')}</div></details>`:''}
+ <div class="row" style="margin-top:14px">${btn('ab',L.length?'להגיש הצעה':'לקנות ב-'+fm(a.min))}${out}</div>`)}
 
 /* ---------- ליגות ---------- */
 function lg(){const cs=Object.entries(COUNTRY).map(([k,c])=>[k,c.n]);let h='';
@@ -395,7 +396,7 @@ const A={
  sellnow(x){const c=cur(),p=P(c,+x);if(opin(c,p)!=='לא צריך אותו')rl(c,-8);sellP(c,p.id,valOf(p)*.85);done(p.n+' נמכר.')},
  free(x){const c=cur(),p=P(c,+x);led(c,'misc',-p.w*p.y*.5);onSell(c,p,0);c.P=c.P.filter(q=>q!==p);toWorld(p);fill(c);done(p.n+' שוחרר.')},sis(x,y){const c=cur();done(transferSis(c,club(+y),P(c,+x)))},
  lout(x){const c=cur();done(loanOut(c,P(c,+x)))},lin(x){const r=loanIn(cur(),+x);if(r.ok)done(r.m);else buyM(+x,r.m)},
- auc(x){const e=auStart(cur(),+x);if(e){close();render();return toast(e)}save();aucM()},ab(x){auR(auBid(+x))},ax(x){S.auc[x]=1;save();aucM()},aa(x){auR(auAsk(+x))},aq(){auR(auEnd(0))},
+ auc(x){const e=auStart(cur(),+x);if(e){close();render();return toast(e)}save();aucM()},ab(){auR(auGo())},am(){auR(auMatch())},ax(x){S.auc[x]=S.auc[x]?0:1;S.auc.op=1;save();const b=$('#modal .box'),y=b.scrollTop;aucM();$('#modal .box').scrollTop=y},aa(x){auR(auAsk(+x))},aq(){auR(auEnd(0))},
  ract(x,y){const m=rivAct(cur(),+x,y);checkAch();save();render();toast(m)},
  prom(x){const m=promise(cur(),x);checkAch();save();render();toast(m)},boy(x,y){const m=boyAct(cur(),+x,y);checkAch();save();render();toast(m)},ct(x){const m=buildCity(cur(),x);save();render();toast(m)},
  date(){dateM();save()},dpref(x){S.life.pref=x;save();dateM()},dgo(x){done(goDate(+x))},kidq(){modal(`<h2>איך נקרא לתינוק?</h2><div class="fld"><label for="kidn">השם</label><input type="text" id="kidn" maxlength="14" value="${pick(KN.filter(n=>!S.life.kids.some(k=>k.n===n)))}" autocomplete="off"></div><div class="row">${btn('kidok','זה השם')}${btn('close','עוד לא','','b o')}</div>`)},kidok(){const m=lifeAct('kid',$('#kidn').value.trim().slice(0,14));checkAch();done(m)},
@@ -423,6 +424,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&!$('#modal .lv2')&&!S?.over&&!S?.auc&&!S?.deal)close()});
 document.addEventListener('input',e=>{if(e.target.type==='range'){const t=e.target;t.style.setProperty('--p',(t.value-t.min)/((t.max-t.min)||1)*100+'%')}const i=e.target.id,v=e.target.value,c=S&&cur(),o=h=>$('#'+i+'-v').innerHTML=h;
  if(i==='own')U.own=v;else if(i==='q'){U.q=v;$('#qr').innerHTML=findR()}
+ else if(i==='au-v'){const a=S.auc;a.v=auF(a)*v/100;o(M(a.v));$('#au-v-n').innerHTML=auN(a)}
  else if(i==='d-w'){const d=S.deal;d.o.w=v/100;o(M(d.w0*d.o.w));$('#d-w-n').innerHTML=dealN(d);$('#dln').innerHTML=dealT(d);document.querySelectorAll('[data-a=dlo][data-x=b]').forEach((b,j)=>{if(j)b.textContent=fm(d.w0*d.o.w*AB[j][1])})}
  else if(i==='amt')o(M(moneyMax(c,U.mk)*v/100));
  else if(i.startsWith('b-')){const k=i.slice(2),n=+v;if(k==='px'){c.price=n;o(`<bdi>€${n}</bdi>`);$('#b-px-n').innerHTML=pxNote(c,n)}else if(k==='auto'){c.auto=n;o(n>.0005?'עד '+M(n)+' לשחקן':'כבוי')}else{c.bud[k]=n;o(M(n))}}
@@ -430,7 +432,7 @@ document.addEventListener('input',e=>{if(e.target.type==='range'){const t=e.targ
 for(const ev of['pointermove','pointerdown'])document.addEventListener(ev,e=>{const s=e.target.closest?.('[data-ch]');if(!s)return;const h=HM[s.dataset.ch],r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*360;hover(s,h.x.reduce((b,v,i)=>Math.abs(v-x)<Math.abs(h.x[b]-x)?i:b,0))});
 document.addEventListener('pointerout',e=>{const s=e.target.closest?.('[data-ch]');if(s&&e.pointerType==='mouse'&&!s.contains(e.relatedTarget))hover(s)});document.addEventListener('focusout',e=>{if(e.target.dataset?.ch)hover(e.target)});
 addEventListener('keydown',e=>{const s=e.target;if(s.dataset?.ch&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();hover(s,(s.i??HM[s.dataset.ch].pts.length)+(e.key==='ArrowRight'?1:-1))}});
-document.addEventListener('change',e=>{const i=e.target.id;if(i==='d-w')save();else if(i==='goal'){cur().goal=+e.target.value;save()}else if(i.startsWith('b-')){save();const y=scrollY;render();scrollTo(0,y);$('#'+i)?.focus({preventScroll:true})}});
+document.addEventListener('change',e=>{const i=e.target.id;if(i==='d-w'||i==='au-v')save();else if(i==='goal'){cur().goal=+e.target.value;save()}else if(i.startsWith('b-')){save();const y=scrollY;render();scrollTo(0,y);$('#'+i)?.focus({preventScroll:true})}});
 
 /* ---------- עלייה לאוויר ---------- */
 const boot=d=>{if(d&&d.slot&&slots[d.slot]){load(d.slot);U.tab=d.tab||'home'}render()};

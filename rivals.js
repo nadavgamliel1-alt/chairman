@@ -54,23 +54,24 @@ function loanOut(c,p){if(!winOpen())return'חלון ההעברות סגור.';co
 function loansBack(c){c.P=c.P.filter(p=>{if(p.loan==null)return true;const x={...p};delete x.loan;if(p.loan>=0&&!club(p.loan))toWorld(x,p.loan);else toWorld(x);return false});for(const p of c.lo){delete p.at;if(p.age<=23)p.o=Math.min(p.p,p.o+ri(0,2));p.m=65;c.P.push(p)}c.lo=[]}
 const contested=(c,m)=>m.ct??(m.ct=m.o>=c.rep+3||(m.real?R()<.6:R()<.22));
 
-const AMAX=6,sweet=a=>1+(a.com?.07:0)+(a.so?.08:0)+(a.wg?.1:0);
+/* הצעה אחת: קובעים תקרה, ומשלמים רק קצת מעל המתחרה השני. מי שהפסיד מקבל הזדמנות אחת להשוות, ביוקר. */
+const sweet=a=>1+(a.com?.07:0)+(a.so?.08:0)+(a.wg?.1:0);
 function bidders(c,o,not,n){const nem=c.nem,L=S.T.filter(t=>t.id!==c.id&&t.id!==not&&!club(t.id)&&t.r>o-7&&t.r<o+8),out=[];if(nem!=null&&nem!==not&&S.T[nem].r>o-10&&R()<.5)out.push(nem);const foes=L.filter(t=>S.riv&&S.riv[t.id]&&S.riv[t.id].rel<-20);if(foes.length&&R()<.5)out.push(pick(foes).id);while(out.length<n&&L.length>out.length)out.push(pick(L).id);return[...new Set(out)].slice(0,3)}
 function auStart(c,id){const m=mk(c,id),e=noBuy(c,m,0)||agBusy(m);if(e)return e;const f=feeOf(m);if(f*.9>c.cash)return'אין בקופה מספיק מזומן אפילו להצעה ראשונה.';
- const b=bidders(c,m.o,m.from,ri(1,3)).map(t=>{const r=riv(t),x=RTY[r.t].mx,max=f*rf(...x)*(r.rel<-30?1.3:1.16);return{t,max,cur:Math.min(max,f*rf(.86,1.02)),in:1}});
- S.auc={c:c.id,m:id,n:m.n,fee:0,rd:0,b,log:[`${m.from!=null?TN(m.from):'הסוכן'} פתחה את המכרז על ${m.n}. המחיר המבוקש ${fm(f)}.`],dl:S.week===3||S.week===22?1:0,min:f*.9};
- for(const x of b)if(riv(x.t).rel>40&&R()<.4){x.in=0;S.auc.log.unshift(`${riv(x.t).n} פרש מכבוד אליך.`)}
+ const b=bidders(c,m.o,m.from,ri(1,3)).map(t=>{const r=riv(t),x=RTY[r.t].mx,k=f*(r.rel<-30?.95:.82),max=k*rf(...x);return{t,max,lo:k*x[0],hi:k*x[1],cur:Math.min(max,f*rf(.86,1.02)),in:1}});
+ S.auc={c:c.id,m:id,n:m.n,fee:0,b,min:f*.9,v:Math.min(f,c.cash),log:[]};
+ for(const x of b)if(riv(x.t).rel>40&&R()<.4)x.in=0
  return''}
-const auTop=a=>Math.max(0,...a.b.filter(x=>x.in).map(x=>x.cur));
-const auNeed=(a,j)=>Math.max(a.min,a.fee,auTop(a)*1.03/sweet(a))*(j?1.16:1);
-const auCost=(a,fee)=>fee*(a.com?1.1:1);
-function auBid(j){const a=S.auc,c=club(a.c),fee=auNeed(a,j);if(auCost(a,fee)>c.cash)return'אין מספיק מזומן להצעה הזאת.';a.fee=fee;a.rd++;a.log.unshift(`הצעת ${fm(fee)}.`);const me=fee*sweet(a),last=a.rd>=AMAX;
- for(const x of shuf(a.b.filter(x=>x.in))){const r=riv(x.t),top=Math.max(me,auTop(a)),need=top*rf(1.02,1.07);if(j&&R()<.28){x.in=0;a.log.unshift(`${r.n} (${TN(x.t)}) נבהל מהקפיצה ופרש.`)}else if(need<=x.max){x.cur=need;a.log.unshift(`${r.n} (${TN(x.t)}) העלה ל-${fm(need)}.`)}else if(x.cur<me){x.in=0;a.log.unshift(`${r.n} (${TN(x.t)}) פרש.`)}}
- if(!a.b.some(x=>x.in))return auEnd(1);if(last)return auEnd(auTop(a)<me);return''}
-function auAsk(t){const a=S.auc,x=a.b.find(x=>x.t===t),r=riv(t);x.ask=1;const ok=R()<clamp(.12+r.rel/110+nego(),.03,.85);if(ok){x.in=0;rr(t,-12,`פרש לבקשתך מהמכרז על ${a.n}`);a.log.unshift(`${r.n} הסכים לפרוש. עכשיו אתה חייב לו.`)}else{rr(t,-3);x.max*=1.04;a.log.unshift(`${r.n} צחק וסירב.`)}
- if(!a.b.some(x=>x.in)&&a.fee)return auEnd(1);return''}
+const auF=a=>a.min/.9,auCost=(a,fee)=>fee*(a.com?1.1:1),auMax=(a,c)=>c.cash/(a.com?1.1:1);
+/* הסיכוי האמיתי לנצח בתקרה הזאת, לפי הטווח של כל מתחרה */
+const auOdds=a=>a.b.filter(x=>x.in).reduce((q,x)=>{const lo=x.lo??x.max*.85,hi=x.hi??x.max*1.15;return q*clamp((a.v*sweet(a)-lo)/Math.max(1e-9,hi-lo),0,1)},1);
+function auGo(){const a=S.auc,c=club(a.c);a.v=clamp(a.v,a.min,Math.max(a.min,auMax(a,c)));if(auCost(a,a.v)>c.cash*1.0001)return'אין מספיק מזומן להצעה הזאת.';const L=a.b.filter(x=>x.in).sort((x,y)=>y.max-x.max),t=L[0],me=a.v*sweet(a);
+ if(!t||me>=t.max){a.fee=t?clamp(t.max*1.02/sweet(a),a.min,a.v):a.min;return auEnd(1)}
+ for(const x of L.slice(1))x.in=0;t.cur=clamp(Math.max(me,L[1]?L[1].max:0)*1.03,Math.min(a.min,t.max),t.max);a.need=Math.max(a.min,t.max*1.08/sweet(a));return''}
+function auMatch(){const a=S.auc;if(auCost(a,a.need)>club(a.c).cash)return'אין מספיק מזומן להצעה הזאת.';a.fee=a.v=a.need;return auEnd(1)}
+function auAsk(t){const a=S.auc,x=a.b.find(x=>x.t===t),r=riv(t);x.ask=1;if(R()<clamp(.12+r.rel/110+nego(),.03,.85)){x.in=0;rr(t,-12,`פרש לבקשתך מהמכרז על ${a.n}`);return`${r.n} הסכים לפרוש. עכשיו אתה חייב לו.`}rr(t,-3);for(const k of['max','lo','hi'])if(x[k])x[k]*=1.04;return`${r.n} צחק וסירב.`}
 function auEnd(win,why){const a=S.auc,c=club(a.c),m=mk(c,a.m);S.auc=null;
- if(win){dealNew(c,m,a.fee,'new',{com:a.com,so:a.so,wg:a.wg});S.aw=(S.aw||0)+1;a.b.forEach(x=>rr(x.t,-7,`לקחת לו את ${a.n} במכרז`));checkAch();return{win:1,m:`המועדון המוכר קיבל את ההצעה שלך, ${fm(a.fee)}. עכשיו צריך לסגור עם ${a.n}.`}}
+ if(win){dealNew(c,m,a.fee,'new',{com:a.com,so:a.so,wg:a.wg});S.aw=(S.aw||0)+1;a.b.forEach(x=>rr(x.t,-7,`לקחת לו את ${a.n} במכרז`));checkAch();return{win:1,m:`זכית! המחיר: ${fm(a.fee)}${a.v>a.fee*1.02?`, ${fm(a.v-a.fee)} פחות מהתקרה שלך`:''}. עכשיו סוגרים חוזה.`}}
  const w=a.b.filter(x=>x.in).sort((x,y)=>y.cur-x.cur)[0];c.mk=c.mk.filter(x=>x!==m);dropReq(c,a.m,-3);if(!w)return{m:'המכרז בוטל.'};const p=realBy(a.n);if(p){p.tm=w.t;p.y=4}const t=S.T[w.t];if(m&&m.o>t.r)t.r+=(m.o-t.r)*.08;rr(w.t,3,`לקח לך את ${a.n} במכרז`);news(`${a.n} נחטף על ידי ${riv(w.t).n}, הבעלים של ${TN(w.t)}, תמורת ${fm(w.cur)}.`,'bad');return{m:`${why||''}${a.n} הלך ל${TN(w.t)} תמורת ${fm(w.cur)}.`}}
 /* מכרז על שחקן שלך: המחיר נקבע לפי המציע השני */
 function sellAuc(c,p,b,v){const L=[...new Set([b,...bidders(c,p.o,b,3)])].map(t=>({t,x:t===b?v*rf(.95,1.2):valOf(p)*rf(...RTY[riv(t).t].mx)})).sort((x,y)=>y.x-x.x),pr=L[1]?Math.min(L[0].x,L[1].x*1.03):L[0].x*.85;sellP(c,p.id,pr,L[0].t);rr(L[0].t,5,`קנה ממך את ${p.n} במכרז`);return`${L.length} מועדונים התחרו. ${riv(L[0].t).n} מ${TN(L[0].t)} ניצח: ${fm(pr)}${pr<v?', פחות מההצעה המקורית':''}.`}

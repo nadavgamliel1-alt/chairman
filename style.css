@@ -120,7 +120,7 @@ input[type=color]{width:64px;height:48px;border:1.5px solid var(--mute);border-r
 .res{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;font-weight:800;font-size:14px}.w{background:#0b7a43}.d{background:#6d6860}.l{background:#b3261e}
 .tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;list-style:none;padding:0;margin:0}.tr li{padding:13px 15px;border-radius:14px;background:linear-gradient(150deg,light-dark(#ffefc2,#4a3a12),var(--card) 70%);box-shadow:var(--sh)}.tr .no{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--mute)}
 .cups{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.cups div{display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:16px 10px}.cups small{color:var(--mute);font-size:13px}
-.auc{display:grid;gap:8px}.au{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;padding:6px 8px;border-radius:14px}.au.me{background:var(--tint2)}.au .bar{margin-top:4px}.au .g{background:linear-gradient(#a39a8f,#7c746a)}.au.out{opacity:.45}
+.auc{display:grid;gap:8px}.au{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;padding:6px 8px;border-radius:14px}.swd{margin:4px 0}.swd summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;color:var(--cx)}.swd summary::before{content:'+';font-size:24px;margin-inline-end:8px}.swd[open] summary::before{content:'−'}.bar .ok{background:var(--good)}.bar .low{background:var(--bad)}.au.me{background:var(--tint2)}.au .bar{margin-top:4px}.au .g{background:linear-gradient(#a39a8f,#7c746a)}.au.out{opacity:.45}
 @media(max-width:600px){.au{grid-template-columns:52px minmax(0,1fr) auto}.au .b{grid-column:2/-1;justify-self:start}}
 .stp{margin:8px 0 0;padding-inline-start:20px;font-weight:600;font-size:15px}.stp li{padding:3px 0}.stp .ok{color:var(--good);font-weight:800}
 .kid{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25;gap:5px}.kids{gap:18px;margin-top:14px;align-items:flex-start}
@@ -181,3 +181,5 @@ nav button{flex:1;flex-direction:column;gap:1px;justify-content:center;min-heigh
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 textarea{width:100%;font:16px/1.4 ui-monospace,monospace;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;word-break:break-all}
+
+.auc.au1{margin-bottom:16px;gap:2px}.au1 .au{grid-template-columns:52px minmax(0,1fr) auto;padding:5px 0}.au1 .au>:nth-child(3){grid-column:3;margin:0}

@@ -1,5 +1,5 @@
 /* הבעלים: כל הקבצים נשמרים יחד לפי גרסה, כך שהמשחק עובד בלי אינטרנט ואף פעם לא מערבב גרסאות */
-const V='owner-a5a7803dc7',F='owner-fonts',CORE=["app.js", "coach.js", "data.js", "deals.js", "engine.js", "extra.js", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "index.html", "life.js", "manifest.webmanifest", "people.js", "players.js", "rivals.js", "stage.js", "story.js", "style.css", "things.js", "three.min.js", "ui.js"];
+const V='owner-e0dfda0a10',F='owner-fonts',CORE=["app.js", "coach.js", "data.js", "deals.js", "engine.js", "extra.js", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "index.html", "life.js", "manifest.webmanifest", "people.js", "players.js", "rivals.js", "stage.js", "story.js", "style.css", "things.js", "three.min.js", "ui.js"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 /* רק המטמונים של המשחק הזה: באותה כתובת יושבים גם משחקים אחרים */
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('owner-')&&n!==V&&n!==F).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
