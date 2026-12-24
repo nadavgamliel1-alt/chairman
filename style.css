@@ -83,7 +83,7 @@ nav em{font:800 13px/19px Assistant,sans-serif;min-width:20px;border-radius:10px
 .pt{position:relative;aspect-ratio:1/1.08;border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 3px #fff2,var(--sh)}.pt>svg{position:absolute;inset:0;width:100%;height:100%}
 .tk{position:absolute;transform:translate(-50%,-50%);width:23%;border:0;background:none;padding:0;display:grid;justify-items:center;color:#fff;font-weight:800;line-height:1.15}.tk .kt{filter:drop-shadow(0 5px 3px #0007)}.tk>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#0c1c12cc;border-radius:7px;padding:2px 8px;font-size:14px;margin-top:-5px;position:relative}.tk .rt{position:absolute;top:-5px;inset-inline-start:calc(50% + 12px);width:29px;height:29px;font-size:20px;border-radius:9px}
 @media(min-width:821px) and (max-width:1100px),(max-width:400px){.tk .kt{width:42px;height:49px}}
-.wgb .bar{height:12px}.wgb p{margin:6px 0 0}.bar .ov{background:var(--bad)}
+.wgb .bar{height:12px}.wgb p{margin:6px 0 0}.bar .xs{background:var(--bad)}
 
 /* טבלאות ומדדים */
 table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
