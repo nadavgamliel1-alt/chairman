@@ -24,8 +24,10 @@ const attOf=(r,c)=>1.2*Math.pow(1.09,r-42)*COUNTRY[c].fan;               // אל
 const wmOf=t=>t.t===1?COUNTRY[t.c].wm:1;
 const wageOf=(o,t)=>.6*Math.pow(1.162,o-65)*wmOf(t);
 const valOf=p=>{let v=3*Math.pow(1.17,p.o-65);if(p.age<=23)v*=1.15+(p.p-p.o)*.05;else if(p.age>=30)v*=Math.max(.12,1-(p.age-29)*.17);return v*(p.y<=1?.65:1)};
-const mkName=c=>pick(NAMES[c][0])+' '+pick(NAMES[c][1]);
-const natIn=c=>R()<.65?c:pick(Object.keys(NAMES));
+/* שם בדוי: לפי הרכב האוכלוסייה של המדינה, בלי שם שהופיע לאחרונה ובלי שם של שחקן אמיתי */
+let seenN=[],realN=null;
+function mkName(c){realN=realN||new Set(Object.values(REAL).flatMap(s=>s.split('|').flatMap(g=>g.slice(2).split(',').map(x=>x.split(':')[0]))));let k=c,q=R();for(const m in MIX[c]||{}){if(q<MIX[c][m]){k=m;break}q-=MIX[c][m]}let f,l,n=0;do{f=pick(NAMES[k][0]);l=pick(NAMES[k][1])}while(++n<14&&(seenN.includes(l)||seenN.includes(f)||f===l||realN.has(f+' '+l)));seenN.push(f,l);if(seenN.length>90)seenN.splice(0,2);return f+' '+l}
+const natIn=c=>R()<.65?c:pick(Object.keys(COUNTRY));
 function mkP(pos,o,t,x={}){o=clamp(Math.round(o),22,94);const age=x.age||ri(19,33),nat=natIn(t.c);
  return{id:S.nid++,n:mkName(nat),nat,pos,age,o,p:x.p||(age<25?clamp(Math.round(o+rf(0,1)*(26-age)*2.2),o,96):o),w:wageOf(o,t)*rf(.85,1.15),y:x.y||ri(1,4),m:ri(55,75),g:0,ap:0,inj:0}}
 function genSquad(r,t){const P=[];for(const[pos,st,n]of[['G',1,3],['D',4,7],['M',3,7],['F',3,5]])for(let i=0;i<n;i++)P.push(mkP(pos,i<st?r+gs()*1.6:r-2-(i-st)*.8+gs()*1.5,t));return P}
@@ -58,7 +60,7 @@ const LN={gate:'כרטיסים',tv:'זכויות שידור',spo:'ספונסרי
 /* ---------- עולם ---------- */
 const kitOf=(n,k)=>{if(k)return{a:COL[k[0]],b:COL[k[1]],p:k[2]};let h=7;for(const x of n)h=(h*31+x.charCodeAt(0))>>>0;const a=['R','B','G','Y','K','S','M','O','P'][h%9];return{a:COL[a],b:a==='Y'||a==='O'?COL.K:COL.W,p:'pvchsx'[(h>>4)%6]}};
 function newWorld(own){const bg=BACK.find(b=>b.id===own.bg);
- own.inc=bg.inc;S={v:1,season:2026,week:0,own,W:bg.w,T:[],L:{},cup:{},eu:{},my:[],cur:0,inbox:[],news:[],log:[],tro:[],ach:{},nid:1,neg:{},champs:[]};
+ own.inc=bg.inc;S={v:1,season:2026,week:0,own,W:bg.w,T:[],L:{},cup:{},eu:{},my:[],cur:0,nv:1,inbox:[],news:[],log:[],tro:[],ach:{},nid:1,neg:{},champs:[]};
  for(const c in CLUBS)CLUBS[c].forEach((str,i)=>str.split('|').forEach(s=>{const[n,r,k]=s.split(':');S.T.push({id:S.T.length,n,c,t:i+1,r:+r,b:+r,k:kitOf(n,k),s:[0,0,0,0,0,0,0]})}));
  S.il=2;extraInit();lifeInit();S.RP=realList();S.euq=qualify(true);startSeason();return S}
 function qualify(init){const q={1:[],2:[]},n={eng:5,esp:5,ita:5,ger:5,fra:4,por:3,ned:3,isr:2};
@@ -103,6 +105,8 @@ const sim=m=>finish(m,[...half(m,0),...half(m,1)]);
 function finish(m,ev,sh){const hg=ev.filter(e=>e.t===m.h).length,ag=ev.length-hg;let win=hg>ag?m.h:ag>hg?m.a:null,pen=null;if(m.ko&&win==null&&sh){win=sh.win;pen=sh.pen}else if(m.ko&&win==null){win=R()<.5+(tr(m.h)-tr(m.a))/80?m.h:m.a;const l=ri(2,4);pen=win===m.h?[l+1,l]:[l,l+1]}return{hg,ag,ev,win,pen}}
 function quick(m){const l=lam(m),hg=poi(l[0]),ag=poi(l[1]);return{hg,ag,win:hg>ag?m.h:ag>hg?m.a:m.ko?(R()<.5?m.h:m.a):null}}
 const upd=(s,f,a)=>{s[0]++;s[f>a?1:f<a?3:2]++;s[4]+=f;s[5]+=a;s[6]+=f>a?3:f===a?1:0};
+/* גביע מקומי: מענק לעולים לכל שלב (32, שמינית, רבע, חצי, גמר) ולזוכה, לפי כספי השידור של המדינה */
+const CUPP=[.008,.015,.03,.06,.12],cupB=c=>1.2*Math.pow(COUNTRY[c].tv[0],.8),cupP=(c,r)=>cupB(c)*CUPP[r],cupWin=(c,id)=>Math.max(cupB(c)*.3,id==null?0:commOf(tr(id))*.25);
 const euPrize={1:{in:15,w:2.2,ko:[9,11,13,18]},2:{in:4,w:.5,ko:[1.5,2.5,4,7]}};
 
 /* שבוע שלם. pre: תוצאות שכבר שוחקו בשידור חי */
@@ -114,7 +118,7 @@ function playWeek(pre={}){if(S.week>=YR)return;const w=++S.week,ms=weekMatches(w
   else if(m.c==='C')(cupN[m.cc]=cupN[m.cc]||[])[m.i]=r.win;
   else{const E=S.eu[m.c[1]];if(m.ko)(euN[m.c[1]]=euN[m.c[1]]||[])[m.i]=r.win;else for(const[id,f,a]of[[m.h,r.hg,r.ag],[m.a,r.ag,r.hg]])upd(E.st[id]=E.st[id]||[0,0,0,0,0,0,0],f,a)}
   if(own){for(const c of[club(m.h),club(m.a)])if(c)afterMatch(c,m,r);rep.push({m:{...m,cn:compN(m)},r})}}
- for(const c in cupN){const C=S.cup[c],l=shuf(cupN[c].filter(x=>x!=null));if(l.length===1){C.win=l[0];trophy(l[0],COUNTRY[c].cup,commOf(tr(l[0]))*.25)}else{C.p=[];while(l.length)C.p.push([l.pop(),l.pop()]);C.r++;}}
+ for(const c in cupN){const C=S.cup[c],l=shuf(cupN[c].filter(x=>x!=null));if(l.length===1){C.win=l[0];trophy(l[0],COUNTRY[c].cup,cupWin(c,l[0]))}else{C.p=[];while(l.length)C.p.push([l.pop(),l.pop()]);C.r++;const v=cupP(c,C.r-1);for(const o of S.my)if(v&&C.p.flat().includes(o.id)){led(o,'prize',v);news(`${TN(o.id)} העפילה ל${koName(C.p.length)} ב${COUNTRY[c].cup}. מענק: ${fm(v)}.`,'good')}}}
  if(w===20)for(const k of[1,2]){const E=S.eu[k],A=[],B=[];E.G.forEach(g=>{const s=sortT(g,id=>E.st[id]);A.push(s[0]);B.push(s[1])});E.p=A.map((x,i)=>[x,B[(i+1)%8]]);S.my.forEach(c=>{if(A.concat(B).includes(c.id)){led(c,'prize',euPrize[k].ko[0]);news(`${TN(c.id)} עברה את שלב הבתים ב${EUN[k]}. בקופה: ${fm(euPrize[k].ko[0])}.`,'good')}})}
  for(const k in euN){const E=S.eu[k],l=shuf(euN[k]);E.r++;if(l.length===1){E.win=l[0];E.p=null;trophy(l[0],EUN[k],k==1?20:8)}else{E.p=[];while(l.length)E.p.push([l.pop(),l.pop()]);S.my.forEach(c=>{if(E.p.flat().includes(c.id)){const v=euPrize[k].ko[E.r];led(c,'prize',v);news(`${TN(c.id)} העפילה ל${koName(E.p.length)} ${EUN[k]}: ${fm(v)}.`,'good')}})}}
  S.W+=S.own.inc/YR;ownerWeek();
@@ -166,7 +170,9 @@ function realYear(){S.RP=S.RP.filter(p=>{p.age++;p.y=p.y>1?p.y-1:ri(2,4);if(p.ag
  S.RP.forEach(p=>p.w=wageOf(p.o,S.T[p.tm]))}
 const askW=(c,p)=>wageOf(p.o,S.T[c.id])*(1+Math.max(0,p.o-c.rep-2)*.11);
 function offerReal(c,p){let m=c.mk.find(x=>x.n===p.n);if(!m){m={...p,id:S.nid++,from:p.tm,ln:p.age<=24?R()<.4:R()<.08,w:askW(c,p),fee:valOf(p)*rf(1.2,1.6)*(1-.03*c.staff.sct)};delete m.tm;c.mk.push(m)}return m}
-function migrate(){extraInit();S.my.forEach(c=>c.mgr&&coa(c.mgr));if(!S.riv){S.riv={};S.my.forEach(rivInit)}lifeInit();if((S.il||0)<2&&S.RP){const N4=['בני סכנין','מ.ס. אשדוד','מכבי בני ריינה','הפועל פתח תקווה'];const k=new Set(S.RP.map(p=>p.n));S.my.forEach(c=>[c.P,c.lo,c.mk].forEach(l=>l.forEach(p=>p.real&&k.add(p.n))));S.RP.push(...realList().filter(p=>S.T[p.tm].c==='isr'&&(!S.il||N4.includes(TN(p.tm)))&&!k.has(p.n)&&!club(p.tm)))}S.il=2;if(S.RP)return;S.RP=realList();for(const c of S.my){c.P=blend(c.P,realOf(c.id));S.RP=S.RP.filter(p=>p.tm!==c.id);c.mk=market(c);S.inbox=S.inbox.filter(i=>i.t!=='req')}}
+/* שמירות ישנות: מחליפים פעם אחת שמות בדויים שחוזרים על עצמם. ראשון שנושא שם שומר עליו */
+function freshNames(){if(S.nv)return;S.nv=1;const f=new Set,l=new Set;for(const c of S.my)for(const p of[...c.P,...c.lo,...(c.yth||[]),...c.mk]){if(p.real||p.kin)continue;const[a,...b]=p.n.split(' '),z=b.join(' ');if(f.has(a)||l.has(z))p.n=mkName(COUNTRY[p.nat]?p.nat:S.T[c.id].c);else{f.add(a);l.add(z)}}}
+function migrate(){freshNames();extraInit();S.my.forEach(c=>c.mgr&&coa(c.mgr));if(!S.riv){S.riv={};S.my.forEach(rivInit)}lifeInit();if((S.il||0)<2&&S.RP){const N4=['בני סכנין','מ.ס. אשדוד','מכבי בני ריינה','הפועל פתח תקווה'];const k=new Set(S.RP.map(p=>p.n));S.my.forEach(c=>[c.P,c.lo,c.mk].forEach(l=>l.forEach(p=>p.real&&k.add(p.n))));S.RP.push(...realList().filter(p=>S.T[p.tm].c==='isr'&&(!S.il||N4.includes(TN(p.tm)))&&!k.has(p.n)&&!club(p.tm)))}S.il=2;if(S.RP)return;S.RP=realList();for(const c of S.my){c.P=blend(c.P,realOf(c.id));S.RP=S.RP.filter(p=>p.tm!==c.id);c.mk=market(c);S.inbox=S.inbox.filter(i=>i.t!=='req')}}
 
 /* ---------- מועדון חדש בבעלותי ---------- */
 function makeClub(id,o={}){const t=S.T[id];const c={id,own:100,cash:0,debt:0,st:o.st||'עירוני '+t.n.split(' ').slice(-1)[0],cap:0,price:px(t),base:attOf(t.r,t.c)*rf(.9,1.1),rep:t.r,mood:55,fac:{},build:[],staff:{dof:0,cfo:0,mkt:0,sct:S.own.bg==='tech'?1:0},spo:{shirt:null,kit:null,name:null},P:genSquad(t.r,t),mgr:null,lo:[],auto:0,inv:0,hist:[],res:[],led:{},ffp:0,bud:{tr:0,wage:0,acad:0,mkt:0}};

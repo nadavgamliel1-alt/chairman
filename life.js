@@ -32,7 +32,7 @@ function onBuild(c){const p=promOpen(c,'build');if(p)promEnd(c,p,1)}
 
 /* ---------- אקדמיה עם פנים ---------- */
 const BTR=['עקשן','ביישן','מנהיג','ליצן','פרפקציוניסט','אמן כדור','רץ בלי סוף','קר רוח'];
-function mkBoy(c,age,x={}){const r=S.T[c.id].r,q=r-11+c.fac.acad*1.1+Math.min(4,c.bud.acad/Math.max(.02,sz(c))*8)+gs()*2,nat=R()<.85?S.T[c.id].c:pick(Object.keys(NAMES));return{id:S.nid++,n:mkName(nat),nat,pos:pick('GDDDMMMFFF'),age,o:Math.round(clamp(q-(17-age)*3,15,80)),p:Math.round(clamp(q+rf(5,17)+c.fac.acad*1.7,30,95)),a:rf(.1,.9),tr:pick(BTR),f:ri(1,9999),...x}}
+function mkBoy(c,age,x={}){const r=S.T[c.id].r,q=r-11+c.fac.acad*1.1+Math.min(4,c.bud.acad/Math.max(.02,sz(c))*8)+gs()*2,nat=R()<.85?S.T[c.id].c:pick(Object.keys(COUNTRY));return{id:S.nid++,n:mkName(nat),nat,pos:pick('GDDDMMMFFF'),age,o:Math.round(clamp(q-(17-age)*3,15,80)),p:Math.round(clamp(q+rf(5,17)+c.fac.acad*1.7,30,95)),a:rf(.1,.9),tr:pick(BTR),f:ri(1,9999),...x}}
 const boyEst=(c,y)=>{const w=Math.max(2,10-c.staff.sct*1.3-(y.age-14)*1.6);return[Math.round(y.p-y.a*w),Math.round(y.p+(1-y.a)*w)]};
 const boyVal=y=>valOf({o:(y.o+y.p*1.4)/2.4,p:y.p,age:17,y:3})*.4;
 const boyCost=c=>Math.max(.002,sz(c)*.012);
@@ -61,7 +61,7 @@ function buyLux(k){if(S.W<LUX[k].c)return'אין מספיק הון אישי.';S.
 function sellLux(k){delete S.life.lux[k];S.W+=LUX[k].c*.7;return`נמכר תמורת ${fm(LUX[k].c*.7)}.`}
 const liv=()=>Math.max(.0005,Math.min(S.W*.002,1)),joy=v=>S.life.joy=clamp(S.life.joy+v,0,100),love=v=>{if(S.life.mate)S.life.mate.l=clamp(S.life.mate.l+v,0,100)};
 /* ---------- זוגיות ומשפחה ---------- */
-const NF=['נועה','מאיה','תמר','שירה','אלה','יעל','דנה','הילה','רותם','ענבר'],NM=['עומר','יונתן','איתי','רועי','אדם','אסף','ניר','אלון','גל','תום'],JOBS=['אדריכלות','רפואה','עיתונות','מוזיקה','משפטים','מסעדנות','הוראה','תיאטרון','הייטק','וטרינריה'];
+const NF=['נועה','מאיה','תמר','שירה','אלה','יעל','דנה','הילה','רותם','ענבר','ליאת','קרן','סיון','אביגיל','נטע','שני','מורן','ליהי','דפנה','גלית','אורית','יערה','הדס','איילת','מיכל','לירון','טליה','עדי','רוני','ספיר','אפרת','נגה','שלומית','רונית','אסנת','מיטל','לינוי','אנה'],NM=['עומר','יונתן','איתי','רועי','אדם','אסף','ניר','אלון','גל','תום','אורי','נדב','יואב','אמיר','ערן','דורון','גלעד','רז','שחר','ליאור','עידו','אייל','רן','מיכאל','ברק','אביב','מתן','יותם','ארז','דניאל','אבנר','עמרי','טל','אלכס'],JOBS=['אדריכלות','רפואה','עיתונות','מוזיקה','משפטים','מסעדנות','הוראה','תיאטרון','הייטק','וטרינריה'];
 const TRT={fan:{n:['אוהדת שרופה','אוהד שרוף'],d:'משחקים לא פוגעים בקרבה ביניכם'},fun:{n:['נשמת המסיבה','נשמת המסיבה'],d:'שמחת החיים שלך גבוהה יותר'},wise:{n:['ראש של עסקים','ראש של עסקים'],d:'המשא ומתן שלך משתפר'},famous:{n:['פרצוף מוכר','פרצוף מוכר'],d:'הקהל מתאהב, אבל הקרבה נשחקת מהר יותר'}};
 const mkMate=g=>{const w=g==='f';return{n:pick(w?NF:NM),g,w:pick(JOBS),age:ri(27,46),f:ri(1,99999),tr:pick(Object.keys(TRT))}};
 function mateFix(m){if(!m)return m;if(!m.g)m.g=NM.includes(m.n)?'m':'f';m.f=m.f||ri(1,99999);m.tr=m.tr||pick(Object.keys(TRT));m.age=m.age||ri(28,42);return m}
@@ -75,7 +75,7 @@ function lifeAct(k,nm){const L=S.life,m=L.mate,now=S.season*100+S.week,v=LFC[k](
  L.last=now;S.W-=v;if(k==='time'){joy(6);love(9);return m?`ערב שקט עם ${m.n}. הטלפון נשאר במגירה.`:'יום חופש אמיתי. לא קראת אפילו כותרת אחת.'}if(k==='trip'){joy(16);love(14);return'חופשה מושלמת. חזרת עם ראש נקי.'}
  if(k==='ring'){if(R()<m.l/100+.1){m.st='אירוסין';joy(12);return`התשובה של ${m.n}: כן! אתם מאורסים.`}love(-12);return'התשובה: עוד לא. אולי בהמשך.'}if(k==='wed'){m.st='נישואין';joy(18);love(15);const c=cur();if(c)mo(c,3);return'חתונת השנה. כל הסגל רקד.'}
  L.kids.push({n:nm||pick(KN.filter(n=>!L.kids.some(x=>x.n===n))),age:0,f:ri(1,99999),g:pick(['f','m'])});love(8);joy(15);return`מזל טוב! ${L.kids.at(-1).n} כבר בבית.`}
-const KN=['אורי','נועם','ליה','עמית','יעל','דניאל','רוני','איתמר','מיכל','גיא','שקד','ארי'];
+const KN=['אורי','נועם','ליה','עמית','יעל','דניאל','רוני','איתמר','מיכל','גיא','שקד','ארי','אלה','איתן','מיה','לביא','תמר','דרור','אביגיל','רפאל','נגה','אלון','יובל','הלל','כרמל','עומר','גאיה','איתי','רז','אמה','יונתן','ליאם','עלמה','אדם','נטע','יואב','רות','טל'];
 function ownerWeek(){const L=S.life;if(!L)return;S.W+=(bizInc()-luxUp())/YR;joy((42+luxJ()*.6+(L.mate?L.mate.tr==='fun'?15:8:0)+L.kids.length*3-L.joy)*.03);if(L.mate){L.mate.l-={fan:.4,famous:1}[L.mate.tr]||.7;if(L.mate.tr==='famous'&&cur())mo(cur(),.08);if(L.mate.l<=0){const mar=L.mate.st==='נישואין',v=mar?S.W*.15:0;S.W-=v;joy(-25);news(`נפרדתם, אתה ו${L.mate.n}.${mar?` ההסכם עלה לך ${fm(v)}.`:''}`,'bad');L.mate=null}}
  while(S.W<0){const k=Object.keys(L.lux)[0],b=Object.keys(L.biz)[0];if(k)sellLux(k);else if(b)sellBiz(b);else S.W=0}}
 function ownerYear(){const L=S.life;if(!L)return;for(const k in L.biz){const b=BIZ[k],g=k==='soft'?(R()<.25?rf(.8,3):rf(-.6,.25)):gs()*b.s;L.biz[k]=Math.max(b.c*.05,L.biz[k]*(1+g));if(Math.abs(g)>.18)news(`${b.n} שלך ${g>0?'עלה':'ירד'} ב-${Math.round(Math.abs(g)*100)}% השנה.`,g>0?'good':'bad')}L.kids.forEach(k=>k.age++);if(L.mate&&L.mate.age)L.mate.age++}
