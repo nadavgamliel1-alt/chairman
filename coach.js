@@ -41,14 +41,16 @@ function cview(i,c){const m=c.mgr,no={t:'זה כבר לא רלוונטי',d:'ה�
 
 /* ---------- משחק חי: מהלכים לקטע זמן ---------- */
 const HOW={shot:'בעיטה לפינה',head:'נגיחה',far:'טיל מרחוק',free:'בעיטה חופשית',pen:'פנדל'};
-function liveSeg(m,a,b,st){const l=lam(m,st),len=(b-a+1)/90*(b>90?.79:1),ev=[],sd=[m.h,m.a],how=()=>pickW(['shot','head','far','free'],k=>({shot:5,head:2.4,far:1.5,free:1}[k]));
- sd.forEach((t,i)=>{const put=x=>ev.push({m:ri(a,b),t,...x}),who=()=>{const p=scorer(t);return{n:p.n,p:p.id}};
-  for(let k=poi(l[i]*len);k--;)put({...who(),h:R()<.09?'pen':how()});
-  for(let k=poi(clamp(l[i]*2.6,1.2,6)*len);k--;)put({...who(),k:'c',h:how(),r:pickW(['save','post','wide'],x=>({save:5,post:1.4,wide:3.4}[x])),v:R()<.42?1:0});
-  if(R()<.045*len*2)put({...who(),k:'c',h:'pen',r:pick(['save','save','post','wide']),v:1});
-  for(let k=poi(1.6*len);k--;)put({...who(),k:'y'});
-  if(R()<.07*len){const o=sd[1-i];put({...who(),k:'r'});st[t]=(st[t]||1)*.7;st[o]=(st[o]||1)*1.25}});
- return ev.sort((x,y)=>x.m-y.m)}
+function liveSeg(m,a,b,st){const l=lam(m,st),len=(b-a+1)/90*(b>90?.79:1),ev=[],sd=[m.h,m.a],off=st.off=st.off||{},yel=st.yel=st.yel||{},how=()=>pickW(['shot','head','far','free'],k=>({shot:5,head:2.4,far:1.5,free:1}[k]));
+ sd.forEach((t,i)=>{const put=x=>ev.push({m:ri(a,b),t,...x});
+  for(let k=poi(l[i]*len);k--;)put({h:R()<.09?'pen':how()});
+  for(let k=poi(clamp(l[i]*2.6,1.2,6)*len);k--;)put({k:'c',h:how(),r:pickW(['save','post','wide'],x=>({save:5,post:1.4,wide:3.4}[x])),v:R()<.42?1:0});
+  if(R()<.045*len*2)put({k:'c',h:'pen',r:pick(['save','save','post','wide']),v:1});
+  for(let k=poi(1.6*len);k--;)put({k:'y'});
+  if(R()<.07*len){const o=sd[1-i];put({k:'r'});st[t]=(st[t]||1)*.7;st[o]=(st[o]||1)*1.25}});
+ /* מי עשה מה, לפי סדר הדקות: מי שהורחק כבר לא מופיע, ומי שהוזהר לא מוזהר שוב */
+ ev.sort((x,y)=>x.m-y.m);for(const e of ev){const o=off[e.t]=off[e.t]||[],y=yel[e.t]=yel[e.t]||[],cd=e.k==='y'||e.k==='r',L=cd&&eleven(e.t).filter(p=>p.pos!=='G'&&!o.includes(p.n)&&(e.k==='r'||!y.includes(p.n))),p=cd?(L.length?pickW(L,p=>({D:3,M:3,F:1.4}[p.pos])):scorer(e.t,'shot',o)):scorer(e.t,e.h,o);e.n=p.n;e.p=p.id;e.no=p.no;if(e.k==='r')o.push(p.n);if(e.k==='y')y.push(p.n)}
+ return ev}
 /* דו קרב פנדלים */
 function shoot(m){const q=.76,e=clamp((tr(m.h)-tr(m.a))/220,-.1,.1),s=[0,0],seq=[];const kick=i=>{const ok=R()<q+(i?-e:e);if(ok)s[i]++;seq.push([i,ok?1:0])};
  for(let r=1;r<=5;r++)for(const i of[0,1]){const L0=i?5-r:6-r,L1=6-r;if(s[0]+L0<s[1]||s[1]+L1<s[0])continue;kick(i)}

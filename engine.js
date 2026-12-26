@@ -99,7 +99,20 @@ const compN=m=>m.c==='L'?lname(S.T[m.h])+(m.r?', מחזור '+m.r:''):m.c==='C'?
 
 /* ---------- משחק ---------- */
 function lam(m,b={}){const d=tr(m.h)-tr(m.a)+(m.nt?0:2.4);return[clamp(1.38*Math.exp(d*.055),.12,4.5)*(b[m.h]||1)*cfx(m.h,m.a),clamp(1.2*Math.exp(-d*.055),.12,4.5)*(b[m.a]||1)*cfx(m.a,m.h)]}
-function scorer(id){const c=club(id);if(!c){const L=realOf(id).filter(p=>p.pos!=='G');return L.length>10||(L.length&&R()<L.length*.09)?{n:pickW(L,p=>({F:5,M:2.2,D:.6}[p.pos])*Math.pow(p.o/60,3)).n}:{n:mkName(S.T[id].c)}}const l=xi(c).filter(p=>p&&p.pos!=='G');return l.length?pickW(l,p=>({F:5,M:2.2,D:.6}[p.pos])*Math.pow(p.o/60,3)):{n:'שחקן נוער'}}
+/* מספרי חולצה: כל שחקן שומר על המספר שלו. אצל הבעלים הם נשמרים בסגל (no), אצל אחרים מחושבים תמיד אותו דבר */
+const NOS={G:[1,22,12,33,31],D:[2,5,4,3,15,6,23,14,24,13,26],M:[8,6,16,14,10,18,20,21,28,25,30],F:[9,11,7,17,19,10,27,29,77,99]};
+const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%2147483647;return h};
+function giveNo(used,pos,key){const l=NOS[pos].filter(n=>!used.has(n));let n=l[pos==='G'?0:hsh(key)%Math.min(4,l.length)];if(n==null)for(n=32;used.has(n);)n++;used.add(n);return n}
+function shirts(c){const u=new Set;for(const p of c.P)if(p.no&&!u.has(p.no))u.add(p.no);else p.no=0;[...c.P].sort((a,b)=>b.o-a.o).forEach(p=>{if(!p.no)p.no=giveNo(u,p.pos,p.n)});return u}
+/* ההרכב של כל מועדון. מי שאין לו סגל במשחק מקבל שחקנים קבועים, שמתחלפים בהדרגה בין עונות */
+const PSN='GDDDDMMMFFF';
+function ghost(id,i){const t=S.T[id],q=Math.floor((S.season+i)/3);let r=(hsh(t.n+'|'+i+'|'+q)+i*7919)%2147483646+1;const rq=()=>(r=r*48271%2147483647)/2147483647,pk=a=>a[Math.floor(rq()*a.length)];rq();rq();let k=t.c,x=rq();for(const m in MIX[k]||{}){if(x<MIX[t.c][m]){k=m;break}x-=MIX[t.c][m]}return{n:pk(NAMES[k][0])+' '+pk(NAMES[k][1]),pos:PSN[i],o:Math.round(t.r-3+rq()*6),age:20+Math.floor(rq()*14)}}
+function eleven(id){const c=club(id);if(c){const u=shirts(c);return xi(c).map((p,i)=>p||{n:'שחקן נוער',pos:PSN[i],o:30,age:18,no:giveNo(u,PSN[i],'n'+i)})}
+ const L=realOf(id).sort((a,b)=>b.o-a.o),u=new Set,out=[...PSN].map((k,i)=>{const j=L.findIndex(p=>p.pos===k);return j<0?ghost(id,i):{...L.splice(j,1)[0],id:undefined}});[...out].sort((a,b)=>a.n<b.n?-1:1).forEach(p=>p.no=giveNo(u,p.pos,p.n));return out}
+/* מי בועט: לפי העמדה, האיכות וסוג המצב. פנדלים וחופשיות שייכים לרוב לבועט הקבוע */
+const SHW={shot:{F:5,M:2.4,D:.5},head:{F:4.5,M:1.3,D:2.6},far:{F:2.4,M:4.5,D:1.2},free:{F:2.5,M:4,D:.6},pen:{F:5,M:3,D:.2}};
+const takers=l=>l.filter(p=>p.pos!=='G').sort((a,b)=>b.o+{F:4,M:3,D:-6}[b.pos]-a.o-{F:4,M:3,D:-6}[a.pos]);
+function scorer(id,how='shot',off=[]){const all=eleven(id).filter(p=>p.pos!=='G'),l=all.filter(p=>!off.includes(p.n)),L=l.length?l:all;if(how==='pen'&&R()<.8)return takers(L)[0];if(how==='free'&&R()<.6)return L.filter(p=>p.pos!=='D').sort((a,b)=>b.o+(b.pos==='M'?4:0)-a.o-(a.pos==='M'?4:0))[0]||L[0];return pickW(L,p=>SHW[how][p.pos]*Math.pow(p.o/60,3))}
 function half(m,f,b){const l=lam(m,b),ev=[];[m.h,m.a].forEach((id,i)=>{for(let k=poi(l[i]/2);k--;){const p=scorer(id);ev.push({m:ri(f?46:1,f?90:45),t:id,n:p.n,p:p.id})}});return ev.sort((x,y)=>x.m-y.m)}
 const sim=m=>finish(m,[...half(m,0),...half(m,1)]);
 function finish(m,ev,sh){const hg=ev.filter(e=>e.t===m.h).length,ag=ev.length-hg;let win=hg>ag?m.h:ag>hg?m.a:null,pen=null;if(m.ko&&win==null&&sh){win=sh.win;pen=sh.pen}else if(m.ko&&win==null){win=R()<.5+(tr(m.h)-tr(m.a))/80?m.h:m.a;const l=ri(2,4);pen=win===m.h?[l+1,l]:[l,l+1]}return{hg,ag,ev,win,pen}}
