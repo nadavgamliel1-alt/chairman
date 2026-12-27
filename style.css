@@ -38,6 +38,12 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap
 #top nav{order:2;width:100%;max-width:1240px;margin:0 auto;display:flex;padding:0 8px;gap:2px}
 nav button{position:relative;background:none;border:0;color:var(--on);min-height:46px;padding:4px 16px;font-weight:700;display:flex;gap:8px;align-items:center;border-radius:12px 12px 0 0}nav button.on{background:var(--bg);color:var(--ink)}nav button.on svg{color:var(--cx)}
 nav em{font:800 13px/19px Assistant,sans-serif;min-width:20px;border-radius:10px;background:#d3202e;color:#fff;text-align:center;padding:0 5px}
+/* מעבר בין המועדונים, רק כשיש יותר מאחד */
+#top .clubs{order:1;width:100%;max-width:1240px;margin:0 auto;padding:0 12px 8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.clubs button{flex:1 0 0;min-width:138px;max-width:340px;min-height:44px;display:flex;align-items:center;gap:8px;padding:4px 10px;border:0;border-radius:12px;background:#0003;color:var(--on);font-weight:700;font-size:15px;text-align:start}
+.clubs button>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clubs .on{background:var(--card);color:var(--ink);font-weight:800}
+.clubs em{flex:none;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#c8102e;color:#fff;font:800 13px/21px Assistant,sans-serif;text-align:center}
+@media(min-width:821px){#top:has(.clubs)~main .sq>section:first-child{top:222px}}
 #top .sub{order:3;width:100%;background:var(--bg);color:var(--ink);padding:6px max(8px,calc(50% - 612px)) 5px;display:flex;gap:4px;border-bottom:1px solid var(--line)}
 .sub button{border:0;background:none;font-weight:700;min-height:44px;padding:0 16px;border-radius:11px;color:var(--mute)}.sub .on{background:var(--tint2);color:var(--ink);font-weight:800}
 #toast{position:fixed;bottom:18px;inset-inline:14px;margin:auto;width:fit-content;max-width:calc(100% - 28px);background:#1a1714;color:#fff;font-weight:700;border-radius:14px;padding:13px 20px;z-index:30;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;box-shadow:0 12px 30px -8px #000a}#toast.on{opacity:1;transform:none}
