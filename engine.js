@@ -123,7 +123,9 @@ function quick(m){const l=lam(m),hg=poi(l[0]),ag=poi(l[1]);return{hg,ag,win:hg>a
 const upd=(s,f,a)=>{s[0]++;s[f>a?1:f<a?3:2]++;s[4]+=f;s[5]+=a;s[6]+=f>a?3:f===a?1:0};
 /* גביע מקומי: מענק לעולים לכל שלב (32, שמינית, רבע, חצי, גמר) ולזוכה, לפי כספי השידור של המדינה */
 const CUPP=[.002,.004,.008,.016,.03],cupP=(c,r)=>COUNTRY[c].tv[0]*CUPP[r],cupWin=c=>COUNTRY[c].tv[0]*.1; // ביחד פחות מבונוס האליפות (0.25)
-const euPrize={1:{in:15,w:2.2,ko:[9,11,13,18]},2:{in:4,w:.5,ko:[1.5,2.5,4,7]}};
+/* כסף מאירופה: העפלה, כל ניצחון ותיקו בבתים, וכל שלב נוקאאוט */
+const euWin={1:20,2:8},euGame=(m,f,a)=>m.c[0]!=='E'||m.ko?0:f>a?euPrize[m.c[1]].w:f===a?euPrize[m.c[1]].d:0;
+const euPrize={1:{in:15,w:2.1,d:.7,ko:[9,11,13,18]},2:{in:4,w:.45,d:.15,ko:[1.5,2.5,4,7]}};
 
 /* שבוע שלם. pre: תוצאות שכבר שוחקו בשידור חי */
 function playWeek(pre={}){if(S.week>=YR)return;const w=++S.week,ms=weekMatches(w),rep=[];
@@ -136,7 +138,7 @@ function playWeek(pre={}){if(S.week>=YR)return;const w=++S.week,ms=weekMatches(w
   if(own){for(const c of[club(m.h),club(m.a)])if(c)afterMatch(c,m,r);rep.push({m:{...m,cn:compN(m)},r})}}
  for(const c in cupN){const C=S.cup[c],l=shuf(cupN[c].filter(x=>x!=null));if(l.length===1){C.win=l[0];trophy(l[0],COUNTRY[c].cup,cupWin(c))}else{C.p=[];while(l.length)C.p.push([l.pop(),l.pop()]);C.r++;const v=cupP(c,C.r-1);for(const o of S.my)if(v&&C.p.flat().includes(o.id)){led(o,'prize',v);news(`${TN(o.id)} העפילה ל${koName(C.p.length)} ב${COUNTRY[c].cup}. מענק: ${fm(v)}.`,'good')}}}
  if(w===20)for(const k of[1,2]){const E=S.eu[k],A=[],B=[];E.G.forEach(g=>{const s=sortT(g,id=>E.st[id]);A.push(s[0]);B.push(s[1])});E.p=A.map((x,i)=>[x,B[(i+1)%8]]);S.my.forEach(c=>{if(A.concat(B).includes(c.id)){led(c,'prize',euPrize[k].ko[0]);news(`${TN(c.id)} עברה את שלב הבתים ב${EUN[k]}. בקופה: ${fm(euPrize[k].ko[0])}.`,'good')}})}
- for(const k in euN){const E=S.eu[k],l=shuf(euN[k]);E.r++;if(l.length===1){E.win=l[0];E.p=null;trophy(l[0],EUN[k],k==1?20:8)}else{E.p=[];while(l.length)E.p.push([l.pop(),l.pop()]);S.my.forEach(c=>{if(E.p.flat().includes(c.id)){const v=euPrize[k].ko[E.r];led(c,'prize',v);news(`${TN(c.id)} העפילה ל${koName(E.p.length)} ${EUN[k]}: ${fm(v)}.`,'good')}})}}
+ for(const k in euN){const E=S.eu[k],l=shuf(euN[k]);E.r++;if(l.length===1){E.win=l[0];E.p=null;trophy(l[0],EUN[k],euWin[k])}else{E.p=[];while(l.length)E.p.push([l.pop(),l.pop()]);S.my.forEach(c=>{if(E.p.flat().includes(c.id)){const v=euPrize[k].ko[E.r];led(c,'prize',v);news(`${TN(c.id)} העפילה ל${koName(E.p.length)} ${EUN[k]}: ${fm(v)}.`,'good')}})}}
  S.W+=S.own.inc/YR;ownerWeek();
  for(const c of S.my)clubWeek(c);
  S.inbox=S.inbox.filter(i=>{if(!club(i.c))return false;if(--i.x>0)return true;lapse(i);return false});
@@ -144,7 +146,7 @@ function playWeek(pre={}){if(S.week>=YR)return;const w=++S.week,ms=weekMatches(w
 function trophy(id,n,v){const c=club(id);S.champs.unshift({s:S.season,n,id:id,t:TN(id)});S.champs.length=Math.min(80,S.champs.length);if(c){S.tro.push({s:S.season,n,t:TN(id)});led(c,'prize',v);c.mood=clamp(c.mood+12,0,100);c.rep+=1;news(`גביע! ${TN(id)} זכתה: ${n}. פרס ${fm(v)}.`,'good')}}
 function afterMatch(c,m,r){const home=m.h===c.id,f=home?r.hg:r.ag,a=home?r.ag:r.hg,op=home?m.a:m.h,won=m.ko?r.win===c.id:f>a,lost=m.ko?!won:f<a,d=tr(c.id)-tr(op)+(home?2:-2);
  let att=0;if(home||m.nt){const q=(m.c==='L'?1:m.c==='C'?.85:1.3)*clamp(1+(S.T[op].r-S.T[c.id].r)*.02,.85,1.3);att=demand(c,q);led(c,'gate',gateOf(c,q)*(m.nt?.5:1))}
- if(m.c[0]==='E'&&!m.ko&&f>a)led(c,'prize',euPrize[m.c[1]].w);
+ {const v=euGame(m,f,a);if(v)led(c,'prize',v)}
  c.res.push({w:S.week,o:op,f,a,h:home,c:m.c,p:r.pen,won,lost,att});
  c.mood=clamp(c.mood+(won?1.3-d*.06:lost?-1.5-d*.07:-d*.05),0,100);
  lifeMatch(c,op,won,lost,f,a,att,r.ev);rivMatch(c,op,won,lost,f,a);
