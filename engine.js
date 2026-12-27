@@ -63,9 +63,12 @@ function newWorld(own){const bg=BACK.find(b=>b.id===own.bg);
  own.inc=bg.inc;S={v:1,season:2026,week:0,own,W:bg.w,T:[],L:{},cup:{},eu:{},my:[],cur:0,nv:1,inbox:[],news:[],log:[],tro:[],ach:{},nid:1,neg:{},champs:[]};
  for(const c in CLUBS)CLUBS[c].forEach((str,i)=>str.split('|').forEach(s=>{const[n,r,k]=s.split(':');S.T.push({id:S.T.length,n,c,t:i+1,r:+r,b:+r,k:kitOf(n,k),s:[0,0,0,0,0,0,0]})}));
  S.il=2;extraInit();lifeInit();S.RP=realList();S.euq=qualify(true);startSeason();return S}
-function qualify(init){const q={1:[],2:[]},n={eng:5,esp:5,ita:5,ger:5,fra:4,por:3,ned:3,isr:2};
+/* מי משחק באירופה: לפי הטבלה הסופית בכל מדינה. כמה מקומות לאלופות, ואחריהם ארבעה לאירופית */
+const EUQN={eng:5,esp:5,ita:5,ger:5,fra:4,por:3,ned:3,isr:2};
+function qualify(init){const q={1:[],2:[]},n=EUQN,w={};
  for(const c in n){const tb=init?inLg(c,1).sort((a,b)=>b.r-a.r):table(c+1).map(id=>S.T[id]);q[1].push(...tb.slice(0,n[c]).map(t=>t.id));q[2].push(...tb.slice(n[c],n[c]+4).map(t=>t.id));
-  const cw=init?null:S.cup[c].win;if(cw!=null&&!q[1].includes(cw)&&!q[2].includes(cw))q[2][q[2].length-1]=cw}
+  const cw=init?null:S.cup[c].win;if(cw!=null&&!q[1].includes(cw)&&!q[2].includes(cw))q[2][q[2].length-1]=cw;tb.slice(0,n[c]+4).forEach((t,i)=>w[t.id]=i+1);if(cw!=null&&!w[cw])w[cw]=0}
+ S.euw=init?null:w; // המקום שהביא כל קבוצה לאירופה, 0 לזוכת הגביע
  // שני מועדונים של אותו בעלים לא יכולים לשחק באותו מפעל
  const mine=S.my.map(c=>c.id).filter(id=>q[1].includes(id));for(const id of mine.slice(1)){const j=q[2].findIndex(x=>!club(x));[q[1][q[1].indexOf(id)],q[2][j]]=[q[2][j],id]}
  return q}
@@ -256,7 +259,8 @@ function endSeason(){const old={},rec=[];S.euq=qualify();
  ownerYear();realYear();S.my.forEach(loansBack);
  // עליות וירידות
  for(const c in COUNTRY){const u=COUNTRY[c].updn;for(let t=1;t<4;t++){const A=old[c+t],B=old[c+(t+1)];A.slice(-u).forEach(id=>{const x=S.T[id];x.t=t+1;if(!club(id))x.b-=1});B.slice(0,u).forEach(id=>{S.T[id].t=t;const x=S.T[id];if(!club(id)){x.b+=1.2;x.r+=1.8}})}}
- for(const t of S.T)if(!club(t.id))t.r=clamp(t.r+(t.b-t.r)*.3+gs()*1.1,30,92);
+ /* קבוצות עולות ויורדות בין עונות: מגמה איטית, ועונות טובות וחלשות */
+ for(const t of S.T)if(!club(t.id)){t.b=clamp(t.b+gs()*.7,30,92);t.r=clamp(t.r+(t.b-t.r)*.6+gs()*3.6,30,92)}
  for(const k of[1,2])for(const id of S.euq[k]){const c=club(id);if(c)led(c,'prize',euPrize[k].in)}
  for(const c of S.my){const t=S.T[c.id],r=rec.find(x=>x.id===c.id),gone=[];yearClub(c,r);
   c.P=c.P.filter(p=>{p.age++;p.y--;if(p.age<=23)p.o=Math.min(p.p,Math.round(p.o+rf(.1,.4)*(p.p-p.o)*(.7+.09*c.fac.train+(c.mgr?c.mgr.dev:40)/220)));else if(p.age>=31)p.o-=Math.round(rf(0,1)*(p.age-29)*.55);p.g=p.ap=0;if(p.y<=0||(p.real?p.age>38&&R()<.45:p.age>37)){if(p.y<=0)toWorld(p);if(p.o>=clubR(c)-2)gone.push(p.n);return false}return true});

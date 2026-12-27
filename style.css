@@ -97,7 +97,7 @@ th{font-size:13px;font-weight:700;color:var(--mute);text-align:start;padding:10p
 .box table{box-shadow:none;background:var(--tint)}.box td{border-color:color-mix(in oklab,var(--ink) 9%,transparent)}
 .scroll{overflow-x:auto}.scroll td,.scroll th{white-space:nowrap}
 tr.me td{background:var(--tint2);font-weight:800}
-tr.up td:first-child{box-shadow:inset -5px 0 0 var(--good)}tr.dn td:first-child{box-shadow:inset -5px 0 0 var(--bad)}
+tr.e1 td:first-child{box-shadow:inset -5px 0 0 #2f6fd6}tr.e2 td:first-child{box-shadow:inset -5px 0 0 #e08a1e}.ek{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}.ek.e1{background:#2f6fd6}.ek.e2{background:#e08a1e}.eo{display:block;font-size:13px;color:var(--mute);padding-inline-start:28px}tr.up td:first-child{box-shadow:inset -5px 0 0 var(--good)}tr.dn td:first-child{box-shadow:inset -5px 0 0 var(--bad)}
 .big{font:700 28px/1 var(--d)}
 .bar{height:12px;background:var(--well);border-radius:9px;overflow:hidden;box-shadow:inset 0 1px 2px #0002}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(color-mix(in oklab,var(--c) 78%,#fff),var(--c) 60%);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--ink) 22%,transparent)}
 .ln{display:grid;grid-template-columns:8.2em minmax(0,1fr) 5.4em;gap:10px;align-items:center;padding:6px 0}.ln b{text-align:end;font-variant-numeric:tabular-nums}
