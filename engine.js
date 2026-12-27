@@ -63,11 +63,11 @@ function newWorld(own){const bg=BACK.find(b=>b.id===own.bg);
  own.inc=bg.inc;S={v:1,season:2026,week:0,own,W:bg.w,T:[],L:{},cup:{},eu:{},my:[],cur:0,nv:1,inbox:[],news:[],log:[],tro:[],ach:{},nid:1,neg:{},champs:[]};
  for(const c in CLUBS)CLUBS[c].forEach((str,i)=>str.split('|').forEach(s=>{const[n,r,k]=s.split(':');S.T.push({id:S.T.length,n,c,t:i+1,r:+r,b:+r,k:kitOf(n,k),s:[0,0,0,0,0,0,0]})}));
  S.il=2;extraInit();lifeInit();S.RP=realList();S.euq=qualify(true);startSeason();return S}
-/* מי משחק באירופה: לפי הטבלה הסופית בכל מדינה. כמה מקומות לאלופות, ואחריהם ארבעה לאירופית */
-const EUQN={eng:5,esp:5,ita:5,ger:5,fra:4,por:3,ned:3,isr:2};
+/* מי משחק באירופה: לפי הטבלה הסופית בכל מדינה. כמה מקומות לאלופות, ואחריהם לאירופית. 32 בכל מפעל */
+const EUQN={eng:6,esp:5,ita:5,ger:5,fra:4,por:3,ned:3,isr:1},EUQ2={eng:4,esp:4,ita:4,ger:4,fra:4,por:5,ned:5,isr:2};
 function qualify(init){const q={1:[],2:[]},n=EUQN,w={};
- for(const c in n){const tb=init?inLg(c,1).sort((a,b)=>b.r-a.r):table(c+1).map(id=>S.T[id]);q[1].push(...tb.slice(0,n[c]).map(t=>t.id));q[2].push(...tb.slice(n[c],n[c]+4).map(t=>t.id));
-  const cw=init?null:S.cup[c].win;if(cw!=null&&!q[1].includes(cw)&&!q[2].includes(cw))q[2][q[2].length-1]=cw;tb.slice(0,n[c]+4).forEach((t,i)=>w[t.id]=i+1);if(cw!=null&&!w[cw])w[cw]=0}
+ for(const c in n){const tb=init?inLg(c,1).sort((a,b)=>b.r-a.r):table(c+1).map(id=>S.T[id]);q[1].push(...tb.slice(0,n[c]).map(t=>t.id));q[2].push(...tb.slice(n[c],n[c]+EUQ2[c]).map(t=>t.id));
+  const cw=init?null:S.cup[c].win;if(cw!=null&&!q[1].includes(cw)&&!q[2].includes(cw))q[2][q[2].length-1]=cw;tb.slice(0,n[c]+EUQ2[c]).forEach((t,i)=>w[t.id]=i+1);if(cw!=null&&!w[cw])w[cw]=0}
  S.euw=init?null:w; // המקום שהביא כל קבוצה לאירופה, 0 לזוכת הגביע
  // שני מועדונים של אותו בעלים לא יכולים לשחק באותו מפעל
  const mine=S.my.map(c=>c.id).filter(id=>q[1].includes(id));for(const id of mine.slice(1)){const j=q[2].findIndex(x=>!club(x));[q[1][q[1].indexOf(id)],q[2][j]]=[q[2][j],id]}
@@ -248,7 +248,7 @@ function offerSpo(c,k){if(has(c,'spo'+k))return;const v=sz(c)*SPV[k]*(1+.07*c.st
 function endSeason(){const old={},rec=[];S.euq=qualify();
  for(const k in S.L){old[k]=table(k);const t=S.T[old[k][0]];if(t.t===1||club(t.id))trophy(t.id,'אליפות '+lname(t),COUNTRY[t.c].tv[t.t-1]*.25)}
  for(const c of S.my){const t=S.T[c.id],k=lkey(t),n=old[k].length,pos=old[k].indexOf(c.id)+1,ud=COUNTRY[t.c].updn;
-  const up=t.t>1&&pos<=ud,dn=t.t<4&&pos>n-ud;const need=[n-(t.t<4?ud:0),Math.ceil(n*.65),n/2,t.t===1?COUNTRY[t.c].tv[0]>10?7:4:ud,1][c.goal],met=pos<=need;
+  const up=t.t>1&&pos<=ud,dn=t.t<4&&pos>n-ud;const need=[n-(t.t<4?ud:0),Math.ceil(n*.65),n/2,t.t===1?Math.min(COUNTRY[t.c].tv[0]>10?7:4,EUQN[t.c]+EUQ2[t.c]):ud,1][c.goal],met=pos<=need;
   const op=['gate','tv','spo','merch','city','prize','tin','tout','wages','staff','interest'].reduce((s,x)=>s+(c.led[x]||0),0),rev=['gate','tv','spo','merch','city','prize'].reduce((s,x)=>s+(c.led[x]||0),0);
   led(c,'prize',COUNTRY[t.c].tv[t.t-1]*.1*(n-pos)/n);if(up)led(c,'prize',COUNTRY[t.c].tv[t.t-2]*.15);
   if(t.t<=2&&op<-rev*.45){c.ffp++;if(c.ffp>=2){c.pen=6;c.ban=S.season+1;news(`${TN(c.id)} הפרה את כללי ההוצאות: 6 נקודות פחות ואיסור העברות בעונה הבאה.`,'bad')}else news(`אזהרה ל${TN(c.id)}: ההפסד השוטף גבוה מדי. עונה נוספת כזאת תביא עונש.`,'bad')}else c.ffp=0;
