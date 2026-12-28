@@ -69,15 +69,13 @@ function qualify(init){const q={1:[],2:[]},n=EUQN,w={};
  for(const c in n){const tb=init?inLg(c,1).sort((a,b)=>b.r-a.r):table(c+1).map(id=>S.T[id]);q[1].push(...tb.slice(0,n[c]).map(t=>t.id));q[2].push(...tb.slice(n[c],n[c]+EUQ2[c]).map(t=>t.id));
   const cw=init?null:S.cup[c].win;if(cw!=null&&!q[1].includes(cw)&&!q[2].includes(cw))q[2][q[2].length-1]=cw;tb.slice(0,n[c]+EUQ2[c]).forEach((t,i)=>w[t.id]=i+1);if(cw!=null&&!w[cw])w[cw]=0}
  S.euw=init?null:w; // המקום שהביא כל קבוצה לאירופה, 0 לזוכת הגביע
- // שני מועדונים של אותו בעלים לא יכולים לשחק באותו מפעל
- const mine=S.my.map(c=>c.id).filter(id=>q[1].includes(id));for(const id of mine.slice(1)){const j=q[2].findIndex(x=>!club(x));[q[1][q[1].indexOf(id)],q[2][j]]=[q[2][j],id]}
  return q}
 function startSeason(){S.week=0;S.L={};
  for(const c in COUNTRY){for(let t=1;t<=4;t++)S.L[c+t]=shuf(inLg(c,t).map(x=>x.id));
   let e=S.T.filter(x=>x.c===c).sort((a,b)=>tr(b.id)-tr(a.id)).map(x=>x.id);const mine=e.filter(id=>club(id));e=e.slice(0,64);mine.forEach(id=>{if(!e.includes(id))e[e.findLastIndex(x=>!club(x))]=id});
   const by=64-e.length,p=[];for(let i=0;i<by;i++)p.push([e.shift(),null]);shuf(e);while(e.length)p.push([e.pop(),e.pop()]);S.cup[c]={p,win:null,r:0}}
  for(const t of S.T)t.s=[0,0,0,0,0,0,0];
- for(const k of[1,2]){const so=[...S.euq[k]].sort((a,b)=>tr(b)-tr(a)),G=[...Array(8)].map(()=>[]);for(let p=0;p<4;p++)shuf(so.slice(p*8,p*8+8)).forEach((id,i)=>G[i].push(id));S.eu[k]={G,st:{},p:null,r:0,win:null}}
+ for(const k of[1,2]){const so=[...S.euq[k]].sort((a,b)=>tr(b)-tr(a)),G=[...Array(8)].map(()=>[]);for(let n=0;n<30;n++){G.forEach(g=>g.length=0);for(let p=0;p<4;p++)shuf(so.slice(p*8,p*8+8)).forEach((id,i)=>G[i].push(id));if(G.every(g=>g.filter(club).length<2))break}S.eu[k]={G,st:{},p:null,r:0,win:null}}
  for(const c of S.my)seasonInit(c)}
 function seasonInit(c){rivInit(c);clubLife(c);const t=S.T[c.id],n=inLg(t.c,t.t).length;c.exp=1+inLg(t.c,t.t).filter(x=>x.id!==c.id&&tr(x.id)>tr(c.id)).length;
  c.led={};c.res=[];c.trk=[[0,r3(clubVal(c)),r3(c.cash),Math.round(c.mood),0,0]];c.goal=c.exp<=3?4:c.exp<=n*.35?3:c.exp<=n*.5?2:c.exp<=n*.75?1:0;c.price0=c.price;c.start=clubVal(c);
@@ -190,7 +188,9 @@ const askW=(c,p)=>wageOf(p.o,S.T[c.id])*(1+Math.max(0,p.o-c.rep-2)*.11);
 function offerReal(c,p){let m=c.mk.find(x=>x.n===p.n);if(!m){m={...p,id:S.nid++,from:p.tm,ln:p.age<=24?R()<.4:R()<.08,w:askW(c,p),fee:valOf(p)*rf(1.2,1.6)*(1-.03*c.staff.sct)};delete m.tm;c.mk.push(m)}return m}
 /* שמירות ישנות: מחליפים פעם אחת שמות בדויים שחוזרים על עצמם. ראשון שנושא שם שומר עליו */
 function freshNames(){if(S.nv)return;S.nv=1;const f=new Set,l=new Set;for(const c of S.my)for(const p of[...c.P,...c.lo,...(c.yth||[]),...c.mk]){if(p.real||p.kin)continue;const[a,...b]=p.n.split(' '),z=b.join(' ');if(f.has(a)||l.has(z))p.n=mkName(COUNTRY[p.nat]?p.nat:S.T[c.id].c);else{f.add(a);l.add(z)}}}
-function migrate(){freshNames();extraInit();S.my.forEach(c=>c.mgr&&coa(c.mgr));if(!S.riv){S.riv={};S.my.forEach(rivInit)}lifeInit();if((S.il||0)<2&&S.RP){const N4=['בני סכנין','מ.ס. אשדוד','מכבי בני ריינה','הפועל פתח תקווה'];const k=new Set(S.RP.map(p=>p.n));S.my.forEach(c=>[c.P,c.lo,c.mk].forEach(l=>l.forEach(p=>p.real&&k.add(p.n))));S.RP.push(...realList().filter(p=>S.T[p.tm].c==='isr'&&(!S.il||N4.includes(TN(p.tm)))&&!k.has(p.n)&&!club(p.tm)))}S.il=2;if(S.RP)return;S.RP=realList();for(const c of S.my){c.P=blend(c.P,realOf(c.id));S.RP=S.RP.filter(p=>p.tm!==c.id);c.mk=market(c);S.inbox=S.inbox.filter(i=>i.t!=='req')}}
+/* שמירות שבהן מועדון שלך הורד מליגת האלופות כי היה לך שם עוד מועדון: מחזירים לו את המקום ואת הפרש המענק */
+function fixEu(){const w=S.euw,q=S.euq;if(!w||!q||!(S.over||S.week<EUG[0]))return;const up=x=>w[x]>0&&w[x]<=EUQN[S.T[x].c];for(const c of S.my){const a=c.id;if(!q[2].includes(a)||!up(a))continue;const b=q[1].find(x=>!up(x)&&!club(x));if(b==null)continue;const sw=(l1,l2)=>{l1[l1.indexOf(b)]=a;l2[l2.indexOf(a)]=b};sw(q[1],q[2]);if(!S.over){const g=(k,x)=>S.eu[k].G.find(g=>g.includes(x)),g1=g(1,b),g2=g(2,a);if(g1&&g2)sw(g1,g2)}led(c,'prize',euPrize[1].in-euPrize[2].in);const r=S.over&&S.rec&&S.rec.l.find(r=>r.id===a);if(r)r.eu=1;news(`תיקון: ${TN(a)} סיימה במקום ${w[a]} ותשחק בליגת האלופות. הפרש המענק, ${fm(euPrize[1].in-euPrize[2].in)}, נכנס לקופה.`,'good')}}
+function migrate(){freshNames();fixEu();extraInit();S.my.forEach(c=>c.mgr&&coa(c.mgr));if(!S.riv){S.riv={};S.my.forEach(rivInit)}lifeInit();if((S.il||0)<2&&S.RP){const N4=['בני סכנין','מ.ס. אשדוד','מכבי בני ריינה','הפועל פתח תקווה'];const k=new Set(S.RP.map(p=>p.n));S.my.forEach(c=>[c.P,c.lo,c.mk].forEach(l=>l.forEach(p=>p.real&&k.add(p.n))));S.RP.push(...realList().filter(p=>S.T[p.tm].c==='isr'&&(!S.il||N4.includes(TN(p.tm)))&&!k.has(p.n)&&!club(p.tm)))}S.il=2;if(S.RP)return;S.RP=realList();for(const c of S.my){c.P=blend(c.P,realOf(c.id));S.RP=S.RP.filter(p=>p.tm!==c.id);c.mk=market(c);S.inbox=S.inbox.filter(i=>i.t!=='req')}}
 
 /* ---------- מועדון חדש בבעלותי ---------- */
 function makeClub(id,o={}){const t=S.T[id];const c={id,own:100,cash:0,debt:0,st:o.st||'עירוני '+t.n.split(' ').slice(-1)[0],cap:0,price:px(t),base:attOf(t.r,t.c)*rf(.9,1.1),rep:t.r,mood:55,fac:{},build:[],staff:{dof:0,cfo:0,mkt:0,sct:S.own.bg==='tech'?1:0},spo:{shirt:null,kit:null,name:null},P:genSquad(t.r,t),mgr:null,lo:[],auto:0,inv:0,hist:[],res:[],led:{},ffp:0,bud:{tr:0,wage:0,acad:0,mkt:0}};
