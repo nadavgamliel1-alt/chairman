@@ -24,9 +24,9 @@ function lifeMatch(c,op,won,lost,f,a,att,ev){const r=c.rec,x={o:TN(op),f,a,s:S.s
 
 /* ---------- העיר סביב האצטדיון. עלות והכנסה לפי גודל המועדון ---------- */
 const CITY={park:{n:'חניון',d:'כל אוהד שני מגיע ברכב',c:.7,v:.1,w:6},zone:{n:'רחבת אוהדים ומסעדות',d:'הקהל מגיע מוקדם ומוציא יותר. משפר את האהדה',c:1.2,v:.16,w:8},show:{n:'אולם מופעים',d:'הופעות בקיץ מכניסות יפה, אבל הדשא סובל',c:2,v:.34,w:12},hotel:{n:'מלון',d:'חדרים עם נוף למגרש',c:4.5,v:.58,w:20},mall:{n:'קניון',d:'הפרויקט הגדול של העיר',c:9,v:1.15,w:28}};
-const cityCost=(c,k)=>{const l=(c.city[k]||{l:0}).l;return Math.max(.03,sz(c)*CITY[k].c)*(1+l*.5)*(S.own.bg==='land'?.75:1)};
+const cityCost=(c,k)=>{const l=(c.city[k]||{l:0}).l;return Math.max(.03,pz(c)*CITY[k].c)*(1+l*.5)*(S.own.bg==='land'?.75:1)};
 const cityInc=c=>Object.values(c.city||{}).reduce((s,x)=>s+x.v,0);
-function buildCity(c,k){if(c.build.some(b=>b.k==='ct:'+k))return'כבר בונים את זה.';if((c.city[k]||{l:0}).l>=3)return'הגעת לרמה המרבית.';const v=cityCost(c,k);if(v>c.cash)return'אין מספיק מזומן בקופה.';led(c,'build',-v);const w=CITY[k].w;c.build.push({k:'ct:'+k,w,tot:w,v:Math.max(.03,sz(c)*CITY[k].c)*CITY[k].v/CITY[k].c*(1+((c.city[k]||{l:0}).l)*.45)});onBuild(c);return'העבודות התחילו.'}
+function buildCity(c,k){if(c.build.some(b=>b.k==='ct:'+k))return'כבר בונים את זה.';if((c.city[k]||{l:0}).l>=3)return'הגעת לרמה המרבית.';const v=cityCost(c,k);if(v>c.cash)return'אין מספיק מזומן בקופה.';led(c,'build',-v);const w=CITY[k].w;c.build.push({k:'ct:'+k,w,tot:w,v:Math.max(.03,pz(c)*CITY[k].c)*CITY[k].v/CITY[k].c*(1+((c.city[k]||{l:0}).l)*.45)});onBuild(c);return'העבודות התחילו.'}
 function cityDone(c,b){const k=b.k.slice(3),x=c.city[k]||(c.city[k]={l:0,v:0});x.l++;x.v+=b.v;if(k==='zone')mo(c,5);news(`${CITY[k].n} נפתח ליד אצטדיון ${c.st}. יכניס ${fm(x.v)} בשנה.`,'good',c.id)}
 function onBuild(c){const p=promOpen(c,'build');if(p)promEnd(c,p,1)}
 
@@ -44,7 +44,7 @@ function boyAct(c,id,k){const y=c.yth.find(x=>x.id===id);if(!y)return'';if(k==='
 function boySell(c,y,v){c.yth=c.yth.filter(x=>x!==y);led(c,'tin',v);c.exy.push({n:y.n,p:y.p,age:y.age,v})}
 /* כל קיץ: בני 17 עולים, הילדים גדלים, מחזור חדש נכנס */
 function youthYear(c){const out=[],t=S.T[c.id];for(const y of[...c.yth]){y.age++;y.o=Math.min(y.p,Math.round(y.o+rf(2,4)+c.fac.acad*.2));if(y.age>=17){const p=boyUp(c,y);out.push(`${p.n} (${PNM[p.pos]}, פוטנציאל ${p.p>t.r+6?'גבוה מאוד':p.p>t.r?'טוב':'סביר'})`)}}
- const n=7+Math.ceil(c.fac.acad/2)+(megOn(c,'campus')?3:0);while(c.yth.length<n)c.yth.push(mkBoy(c,ri(14,15)));
+ const n=7+Math.ceil(c.fac.acad/2)+Math.round(byL(c,'campus',[0,3,3,3]));while(c.yth.length<n)c.yth.push(mkBoy(c,ri(14,15)));
  c.exy=c.exy.filter(y=>{y.age++;if(y.age<20)return true;const v=valOf({o:y.p-2,p:y.p,age:20,y:3});if(v>y.v*2.5)news(`זוכר את ${y.n}, הנער שמכרת ב-${fm(y.v)}? היום הוא שווה ${fm(v)}.`,'bad',c.id);return false});
  for(const k of S.life.kids)if(k.age===14&&!k.ac&&c===cur()){k.ac=1;c.yth.push(mkBoy(c,14,{n:k.n+' '+S.own.n.split(' ').slice(-1)[0],p:Math.round(clamp(t.r+rf(-5,10),30,95)),kin:1}));news(`${k.n}, מהילדים שלך, הצטרף לאקדמיה של ${TN(c.id)}. העיתונים כבר שואלים שאלות.`,'',c.id)}
  return out}
