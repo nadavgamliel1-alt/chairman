@@ -2,9 +2,11 @@
 /* ---------- כשהקופה מלאה, כולם יודעים ---------- */
 /* כמה יקר יותר לקנות ולהחתים: עד 30% */
 const richX=c=>c.hist.length<2?0:clamp(c.cash/Math.max(.05,revOf(c))-.4,0,1)*.3;
-/* מס עושר: 30% ממה שמעל שלושה רבעים מהכנסות שנה, בסוף העונה */
-const taxTop=c=>revOf(c)*.75,taxOf=(c,cash=c.cash)=>c.hist.length<2?0:Math.max(0,cash-Math.max(.5,taxTop(c)))*.3;
-function taxYear(c){const v=taxOf(c);if(v<.01)return;led(c,'tax',-v);const t=S.T[c.id],L=inLg(t.c,t.t).filter(x=>!club(x.id)),g=clamp(v/L.length/Math.max(.05,sz(c))*6,.1,1.2);L.forEach(x=>{x.r=Math.min(92,x.r+g);x.b=Math.min(92,x.b+g*.4)});news(`${TN(c.id)} שילמה מס עושר: ${fm(v)}. הכסף התחלק בין שאר המועדונים בליגה.`,'bad',c.id)}
+/* מס חברות: על הרווח של העונה אחרי כל ההוצאות. הזרמות בעלים והלוואות לא נחשבות, והפסד עובר לעונות הבאות */
+const TXR={isr:.23,eng:.25,esp:.25,ita:.24,ger:.3,fra:.25,por:.19,ned:.258},taxR=c=>TXR[S.T[c.id].c]||.25;
+const profOf=c=>Object.entries(c.led).reduce((s,[k,v])=>k==='tax'||k==='own'||k==='loan'?s:s+v,0);
+function taxOf(c,p=profOf(c)){const nl=c.nol||0,use=Math.min(nl,Math.max(0,p));return{p,use,v:Math.max(0,p-use)*taxR(c),nol:nl-use+Math.max(0,-p)}}
+function taxYear(c){const x=taxOf(c);c.nol=x.nol;if(x.v<.0005)return;led(c,'tax',-x.v);news(`${TN(c.id)} סיימה את העונה ברווח של ${fm(x.p)} ושילמה מס חברות: ${fm(x.v)}.`,'',c.id)}
 /* חלון החורף: מי שרודפת אחרי האלופה מתחזקת */
 function winterWar(c){const t=S.T[c.id];if(S.week!==19||t.t!==1||(c.dom||0)<1||posOf(c.id)>2)return;const my=clubR(c),l=[];for(const id of table(lkey(t)).filter(x=>!club(x)).slice(0,3)){const x=S.T[id],g=Math.min(2.5,.4+Math.max(0,my-x.r)*.3);if(x.r+g>my+1.5)continue;x.r+=g;l.push(TN(id))}if(l.length)news(`הרודפות התחזקו בחלון החורף: ${l.join(', ')}.`,'bad',c.id)}
 const bigC=c=>Math.max(revOf(c),Math.max(0,c.cash)*.5),bP=(c,k,q='misc')=>led(c,q,-bigC(c)*k),bL=(c,k)=>(k<0?'+':'-')+fm(Math.abs(bigC(c)*k)),richOn=c=>S.T[c.id].t===1&&c.hist.length>=3&&((c.dom||0)>=2||c.cash>revOf(c)*.5);

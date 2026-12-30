@@ -57,7 +57,7 @@ const facVal=c=>Object.keys(FAC).reduce((s,k)=>{for(let i=0;i<c.fac[k];i++)s+=FA
 function valParts(c){const rev=revOf(c)*1.05;return{sq:c.P.concat(c.lo||[]).reduce((s,p)=>s+(p.loan!=null?0:valOf(p)),0)*.35,rev,br:rev*(c.br||0),as:c.cap*250/1e6+facVal(c)*.5+megVal(c)*.5,cash:c.cash-c.debt}}
 const clubVal=c=>Math.max(.05,Object.values(valParts(c)).reduce((a,b)=>a+b,0));
 function led(c,k,v){c.cash+=v;c.led[k]=(c.led[k]||0)+v}
-const LN={gate:'כרטיסים',tv:'זכויות שידור',spo:'ספונסרים',merch:'מוצרים',city:'נדל"ן סביב האצטדיון',prize:'פרסים',tin:'מכירת שחקנים',tout:'רכש שחקנים',wages:'שכר שחקנים ומאמן',staff:'הנהלה',upkeep:'תחזוקה',acad:'אקדמיה',mkt:'שיווק',build:'בנייה',interest:'ריבית',own:'הבעלים (הזרמות ומשיכות)',loan:'הלוואות',misc:'אחר',wom:'קבוצת הנשים',chan:'ערוץ המועדון',tax:'מס עושר'};
+const LN={gate:'כרטיסים',tv:'זכויות שידור',spo:'ספונסרים',merch:'מוצרים',city:'נדל"ן סביב האצטדיון',prize:'פרסים',tin:'מכירת שחקנים',tout:'רכש שחקנים',wages:'שכר שחקנים ומאמן',staff:'הנהלה',upkeep:'תחזוקה',acad:'אקדמיה',mkt:'שיווק',build:'בנייה',interest:'ריבית',own:'הבעלים (הזרמות ומשיכות)',loan:'הלוואות',misc:'אחר',wom:'קבוצת הנשים',chan:'ערוץ המועדון',tax:'מס חברות'};
 
 /* ---------- עולם ---------- */
 const kitOf=(n,k)=>{if(k)return{a:COL[k[0]],b:COL[k[1]],p:k[2]};let h=7;for(const x of n)h=(h*31+x.charCodeAt(0))>>>0;const a=['R','B','G','Y','K','S','M','O','P'][h%9];return{a:COL[a],b:a==='Y'||a==='O'?COL.K:COL.W,p:'pvchsx'[(h>>4)%6]}};

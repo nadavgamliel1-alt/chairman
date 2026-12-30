@@ -44,7 +44,7 @@ function hubT(c){const T=[],p=(g,t,s,a,x='',k='',y='')=>T.push([g,`<button class
  const q=S.inbox.filter(i=>i.c===c.id),u=q.filter(i=>i.x===1).length;if(u)p(0,u===1?'החלטה אחת דחופה':u+' החלטות דחופות','שבוע אחרון להחליט','hgo','','hot');
  S.my.forEach((m,i)=>{if(m===c)return;const l=S.inbox.filter(x=>x.c===m.id),v=l.filter(x=>x.x===1).length;if(l.length)p(1,esc(TN(m.id)),`${l.length===1?'החלטה אחת מחכה':l.length+' החלטות מחכות'}${v?', יש דחופות':''}`,'sw',i,v?'hot':'')});
  const cl=S.week<17||has(c,'contracts')||S.over?[]:conL(c);if(cl.length)p(S.week>=30?1:3,cl.length===1?'חוזה אחד נגמר':cl.length+' חוזים נגמרים','בקיץ. להאריך או למכור','con','',S.week>=30?'hot':'');
- if(c.cash<0)p(0,'הקופה במינוס',M(c.cash),'tab','fin','hot');else{const tx=S.week>=12?outlook(c).tax:0;if(tx>.01)p(2,'מס עושר בקיץ','בערך '+M(tx),'hfin','out')}
+ if(c.cash<0)p(0,'הקופה במינוס',M(c.cash),'tab','fin','hot');else{const tx=S.week>=12?outlook(c).tax:0;if(tx>Math.max(.002,revOf(c)*.02))p(6,'מס חברות בקיץ','בערך '+M(tx),'hfin','out')}
  const b=[...c.build.map(b=>[b.w,b.k==='cap'?'הרחבת האצטדיון':b.k.startsWith('c')&&b.k[2]===':'?CITY[b.k.slice(3)].n:FAC[b.k].n,b.k[2]===':'?'city':'fac']),...megRun(c).map(k=>[c.meg[k].w,MEG[k].n,'big']),...(c.tv&&c.tv.b?[[c.tv.b,'ערוץ המועדון','tv']]:[])].sort((a,b)=>a[0]-b[0]);if(b.length)p(4,b.length===1?'בנייה אחת':b.length+' עבודות בנייה',`${b[0][1]}, עוד ${n1(b[0][0])}`,'hst',b[0][2]);
  const ve=venL();if(ve.length)p(5,ve.length===1?'מיזם אחד פתוח':ve.length+' מיזמים פתוחים','תוצאה '+wk(ve[0].w-abs()),'tab','ven');
  if(c.wom&&c.wom.P){const w=c.wom,r=w.res[0];p(w.co?6:2,'הנשים',!w.co?'אין מאמנת':r?`${{w:'ניצחון',l:'הפסד',d:'תיקו'}[resT(r)]} <bdi>${r.f}:${r.a}</bdi>, מקום ${wPos(c)}`:'לפני פתיחה','tab','wom',w.co?'':'hot')}
