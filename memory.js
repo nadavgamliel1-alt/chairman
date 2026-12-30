@@ -8,7 +8,7 @@ function memWeek(c){if(!S.mem||S.week>=YR-1||S.week<2)return;S.mem=S.mem.filter(
  const m=S.mem.find(m=>m.c===c.id&&m.at<=abs()&&memOk(c,m));if(!m)return;S.mem=S.mem.filter(x=>x!==m);c.mw=abs();evPut(c,'m_'+m.k,null,{...m.x,s0:m.s},4)}
 /* אילו בחירות באירועים רגילים משאירות עקבות. לפי מספר האפשרות: [מה חוזר, משבוע, עד שבוע] */
 const ECH={bet:{0:['bet',30,60],2:['nobet',20,45]},hack:{0:['hackp',20,45],2:['hacko',16,40]},volun:{0:['vol',22,50]},nokid:{0:['kid',30,60],1:['kid',30,60],2:['kidn',14,36]},scout:{2:['scout',45,80]},vet:{0:['vet',40,65]},legend:{0:['legy',14,60],1:['legy',14,60],2:['legn',10,30]},empty:{0:['empty',50,90]},storm:{1:['patch',16,40]},pitch:{1:['turf',8,24]},bigl:{0:['refund',12,40]},fell:{2:['fell',30,70]},partner:{0:['part',45,90]},tv:{0:['doc',22,42],1:['doc',22,42]},wage:{1:['leak',10,26]},abroad:{0:['asia',35,70]},food:{0:['foodl',24,50],1:['foodb',24,50]},neigh:{0:['neiy',14,50],2:['nein',14,50]},night:{0:['nighty',24,48],2:['nightn',12,34]},hero:{0:['hero',35,70]}};
-function memPre(i,n){const c=club(i.c);if(!c)return null;const p=i.d&&i.d.p!=null?P(c,i.d.p):null;
+function memPre(i,n){if(polOn)return null;const c=club(i.c);if(!c)return null;const p=i.d&&i.d.p!=null?P(c,i.d.p):null;
  if(i.t==='ev'){if(i.d.k.startsWith('m_'))return{log:1,c,q:EV[i.d.k].q(i.d),s0:i.d.s0,o:view(i).o[n][0]};const e=(ECH[i.d.k]||{})[n];return e?{c,e,x:p?{n:p.n,i:p.id}:{}}:null}
  if(i.t==='sell'&&n===3&&p&&!p.real)return{c,e:['stay',24,48],x:{n:p.n,i:p.id,v:i.d.v,o:i.d.b},p};return null}
 function memPost(m,r){if(!m)return;if(m.log){S.mlog=[{c:TN(m.c.id),q:m.q,o:m.o,r:typeof r==='string'?r:'',s0:m.s0,s:S.season},...(S.mlog||[])].slice(0,18);return}if(m.p&&!m.c.P.includes(m.p))return;memAdd(m.c,m.e[0],m.x,m.e[1],m.e[2])}

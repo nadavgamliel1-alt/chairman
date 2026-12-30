@@ -101,7 +101,7 @@ const koName=n=>({1:'גמר',2:'חצי גמר',4:'רבע גמר',8:'שמינית
 const compN=m=>m.c==='L'?lname(S.T[m.h])+(m.r?', מחזור '+m.r:''):m.c==='C'?COUNTRY[m.cc].cup+', '+koName(S.cup[m.cc].p.length):EUN[m.c[1]]+(m.ko?', '+koName(S.eu[m.c[1]].p.length):', שלב הבתים');
 
 /* ---------- משחק ---------- */
-function lam(m,b={}){const d=tr(m.h)-tr(m.a)+(m.nt?0:2.4);return[clamp(1.38*Math.exp(d*.055),.12,4.5)*(b[m.h]||1)*cfx(m.h,m.a),clamp(1.2*Math.exp(-d*.055),.12,4.5)*(b[m.a]||1)*cfx(m.a,m.h)]}
+function lam(m,b={}){const d=tr(m.h)-tr(m.a)+(m.nt?0:2.4);return[clamp(1.38*Math.exp(d*.055),.12,4.5)*(b[m.h]||1)*fnx(m.h,m)*cfx(m.h,m.a),clamp(1.2*Math.exp(-d*.055),.12,4.5)*(b[m.a]||1)*fnx(m.a,m)*cfx(m.a,m.h)]}
 /* מספרי חולצה: כל שחקן שומר על המספר שלו. אצל הבעלים הם נשמרים בסגל (no), אצל אחרים מחושבים תמיד אותו דבר */
 const NOS={G:[1,22,12,33,31],D:[2,5,4,3,15,6,23,14,24,13,26],M:[8,6,16,14,10,18,20,21,28,25,30],F:[9,11,7,17,19,10,27,29,77,99]};
 const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%2147483647;return h};
@@ -142,14 +142,14 @@ function playWeek(pre={}){if(S.week>=YR)return;const w=++S.week,ms=weekMatches(w
  S.W+=S.own.inc/YR;ownerWeek();
  for(const c of S.my)clubWeek(c);
  S.inbox=S.inbox.filter(i=>{if(!club(i.c))return false;if(--i.x>0)return true;lapse(i);return false});
- natWeek();scnWeek();ceoWeek();if(w===YR)endSeason();checkAch();return rep}
-function trophy(id,n,v){const c=club(id);S.champs.unshift({s:S.season,n,id:id,t:TN(id)});S.champs.length=Math.min(80,S.champs.length);if(c){S.tro.push({s:S.season,n,t:TN(id)});led(c,'prize',v);c.mood=clamp(c.mood+12,0,100);c.rep+=1;moT(c,n);news(`גביע! ${TN(id)} זכתה: ${n}. פרס ${fm(v)}.`,'good',id)}}
+ natWeek();scnWeek();if(w<YR)polAll();ceoWeek();if(w===YR)endSeason();checkAch();return rep}
+function trophy(id,n,v){const c=club(id);S.champs.unshift({s:S.season,n,id:id,t:TN(id)});S.champs.length=Math.min(80,S.champs.length);if(c){S.tro.push({s:S.season,n,t:TN(id)});led(c,'prize',v);c.mood=clamp(c.mood+12,0,100);c.rep+=1;moT(c,n);if(!n.startsWith('אליפות')||S.T[id].t===1)celAdd(c,n,1);news(`גביע! ${TN(id)} זכתה: ${n}. פרס ${fm(v)}.`,'good',id)}}
 function afterMatch(c,m,r){const home=m.h===c.id,f=home?r.hg:r.ag,a=home?r.ag:r.hg,op=home?m.a:m.h,won=m.ko?r.win===c.id:f>a,lost=m.ko?!won:f<a,d=tr(c.id)-tr(op)+(home?2:-2);
  let att=0;if(home||m.nt){const q=(m.c==='L'?1:m.c==='C'?.85:1.3)*clamp(1+(S.T[op].r-S.T[c.id].r)*.02,.85,1.3);att=demand(c,q);led(c,'gate',gateOf(c,q)*(m.nt?.5:1))}
  {const v=euGame(m,f,a);if(v)led(c,'prize',v)}
  c.res.push({w:S.week,o:op,f,a,h:home,c:m.c,p:r.pen,won,lost,att});
  c.mood=clamp(c.mood+(won?1.3-d*.06:lost?-1.5-d*.07:-d*.05),0,100);
- lifeMatch(c,op,won,lost,f,a,att,r.ev);rivMatch(c,op,won,lost,f,a);memMatch(c,op,r,f,a,won);
+ lifeMatch(c,op,won,lost,f,a,att,r.ev);rivMatch(c,op,won,lost,f,a);memMatch(c,op,r,f,a,won);foeMatch(c,op,won,lost,f,a);if(m.ko&&m.nt&&!won)celAdd(c,cpN(c,cpK(m)),0,op);
  c.P.forEach(p=>p.m=clamp(p.m+(won?1.2:lost?-1.2:0),10,100));
  xi(c).forEach(p=>{if(p){p.ap++;if(R()<.022-.004*c.fac.med){p.inj=Math.max(1,ri(2,9)-c.fac.med);news(`${p.n} (${TN(c.id)}) נפצע ל-${p.inj} שבועות.`,'bad',c.id)}}});
  (r.ev||[]).forEach(e=>{const p=e.t===c.id&&c.P.find(x=>x.id===e.p);if(p)p.g++});
@@ -162,9 +162,9 @@ function clubWeek(c){const f=forecast(c),W=1/YR;
  c.price>px(S.T[c.id])*1.3&&(c.mood=clamp(c.mood-.25,0,100));c.mood+=(byL(c,'hood',[50,58,61,64])-c.mood)*.018;
  c.P.forEach(p=>{if(p.inj)p.inj--;p.m+=(60-p.m)*.03;if(p.age<=22&&p.o<p.p&&R()<.018+.008*c.fac.train+byL(c,'campus',[0,.02,.025,.03])+(c.mgr?c.mgr.dev/6000:0))p.o++});
  c.build=c.build.filter(b=>{if(--b.w>0)return true;if(b.k==='cap'){c.cap=b.to;news(`הבנייה הושלמה: אצטדיון ${c.st} מכיל עכשיו ${num(c.cap)} צופים.`,'good',c.id);c.mood=clamp(c.mood+4,0,100)}else if(b.k.startsWith('ct:'))cityDone(c,b);else if(b.k.startsWith('cu:'))cityUpD(c,b);else{c.fac[b.k]++;news(`${FAC[b.k].n} של ${TN(c.id)} שודרג לרמה ${c.fac[b.k]}.`,'good',c.id)}return false});
- const w=S.week;if(w===18)c.mk=market(c);rivWeek(c);lifeWeek(c);coachWeek(c);askWeek(c);powerWeek(c);megWeek(c);womWeek(c);tvWeek(c);richWeek(c);memWeek(c);extraWeek(c);dealWeek(c);arcWeek(c);trkWeek(c);
+ const w=S.week;if(w===18)c.mk=market(c);rivWeek(c);lifeWeek(c);coachWeek(c);askWeek(c);powerWeek(c);megWeek(c);womWeek(c);tvWeek(c);richWeek(c);memWeek(c);foeWeek(c);finWeek(c);extraWeek(c);dealWeek(c);arcWeek(c);trkWeek(c);
  if(w<YR){
-  if(winOpen()&&c.mgr&&!noBuyS(c)&&R()<.6&&!has(c,'req'))mkReq(c);
+  if(winOpen()&&c.mgr&&!noBuyS(c)&&!(c.ban>=S.season)&&R()<.6&&!has(c,'req'))mkReq(c);
   if(winOpen()&&R()<.38)mkSell(c);
   if(w===17&&conL(c).length)add(c,'contracts',{},8);if(w===33&&conL(c).some(p=>opin(c,p)!=='לא צריך אותו')){S.inbox=S.inbox.filter(i=>!(i.c===c.id&&i.t==='contracts'));add(c,'contracts',{l:1},4)}
   if(w===28&&c.mgr&&c.mgr.y<=1)add(c,'mgrdeal',{},8);
@@ -209,7 +209,7 @@ function estAsk(t){const c=commOf(t.r);return Math.max(.12,(21*3*Math.pow(1.17,t
 function bidClub(id,pc){const n=S.neg[id]=S.neg[id]||{f:1,t:0};const price=askP(id)*pc;if(price>S.W)return{ok:0,m:'אין לך מספיק הון אישי לסכום הזה.'};if(n.ban>S.season*100+S.week)return{ok:0,m:'הבעלים עזבו את השולחן. חזור בעוד כמה שבועות.'};
  if(pc>=1||R()<(pc>=.9?.55:pc>=.8?.28:.08)){S.W-=price;adopt(look(id).c,price);return{ok:1,m:`העסקה נחתמה. ${TN(id)} שלך תמורת ${fm(price)}.`}}
  n.t++;n.f*=1.04;if(n.t>=3){n.ban=S.season*100+S.week+6;n.t=0;return{ok:0,m:'הבעלים נעלבו ועזבו את השולחן.'}}return{ok:0,m:`ההצעה נדחתה. המחיר עלה ל-${fm(askP(id))}.`}}
-function adopt(c,price){S.RP=S.RP.filter(p=>p.tm!==c.id);c.inv=price;c.mood=clamp(c.mood+BACK.find(b=>b.id===S.own.bg).fan,5,95);S.my.push(c);if(S.riv)delete S.riv[c.id];S.cur=S.my.length-1;const keep=S.week;seasonInit(c);if(keep>3)S.inbox=S.inbox.filter(i=>!(i.c===c.id&&i.t==='budget'));news(`${S.own.n} הוא הבעלים החדש של ${TN(c.id)}.`,'good',c.id)}
+function adopt(c,price){S.RP=S.RP.filter(p=>p.tm!==c.id);c.inv=price;c.mood=clamp(c.mood+BACK.find(b=>b.id===S.own.bg).fan,5,95);S.my.push(c);if(S.foe&&S.foe.o===c.id)S.foe.p=S.riv[c.id];if(S.riv)delete S.riv[c.id];S.cur=S.my.length-1;const keep=S.week;seasonInit(c);if(keep>3)S.inbox=S.inbox.filter(i=>!(i.c===c.id&&i.t==='budget'));news(`${S.own.n} הוא הבעלים החדש של ${TN(c.id)}.`,'good',c.id)}
 const foundFee=c=>({isr:.25,eng:.9,ned:.35,por:.35}[c]||.5);
 function found(o){const w=inLg(o.c,4).filter(t=>!club(t.id)).sort((a,b)=>a.r-b.r)[0],tot=foundFee(o.c)+o.cash;if(tot>S.W||S.my.some(c=>S.T[c.id].c===o.c))return null;S.W-=tot;
  const avg=inLg(o.c,4).reduce((s,t)=>s+t.r,0)/inLg(o.c,4).length;realOf(w.id).forEach(p=>{S.RP=S.RP.filter(x=>x!==p);toWorld(p)});Object.assign(w,{n:o.n,k:o.k,r:avg-3,b:avg-3,mine:1});const c=makeClub(w.id,{st:o.st});c.base*=.45;c.cap=1200;c.cash=o.cash;c.debt=0;c.founded=S.season;c.spo={shirt:null,kit:null,name:null};c.mgr=null;for(const k in FAC)c.fac[k]=0;c.mood=68;
@@ -262,7 +262,7 @@ function endSeason(){const old={},rec=[];S.euq=qualify();
   c.mood=clamp(c.mood+(met?5:-7)+(up?18:0)-(dn?22:0),3,100);
   const eu=[1,2].find(k=>S.euq[k].includes(c.id));
   rec.push({t0:t.t,id:c.id,t:TN(c.id),lg:lname(t),pos,n,up,dn,met,goal:GOALS[c.goal],rev,op,cash:c.cash,eu,top:[...c.P].sort((a,b)=>b.g-a.g)[0],val:0});rec.at(-1).aw=awards(c,rec.at(-1));rec.at(-1).sum=sumUp(c,rec.at(-1))}
- goalYear(old);S.my.forEach(c=>{const r=rec.find(x=>x.id===c.id);r.wom=womYear(c)});woYear(old);ownerYear();realYear();S.my.forEach(loansBack);
+ goalYear(old);foeYear(old);S.my.forEach(c=>{const r=rec.find(x=>x.id===c.id);r.wom=womYear(c)});woYear(old);ownerYear();heirYear();realYear();S.my.forEach(loansBack);
  // עליות וירידות
  for(const c in COUNTRY){const u=COUNTRY[c].updn;for(let t=1;t<4;t++){const A=old[c+t],B=old[c+(t+1)];A.slice(-u).forEach(id=>{const x=S.T[id];x.t=t+1;if(!club(id))x.b-=1});B.slice(0,u).forEach(id=>{S.T[id].t=t;const x=S.T[id];if(!club(id)){x.b+=1.2;x.r+=1.8}})}}
  /* קבוצות עולות ויורדות בין עונות: מגמה איטית, ועונות טובות וחלשות */
@@ -280,7 +280,7 @@ function endSeason(){const old={},rec=[];S.euq=qualify();
   if(c.debt>0){const v=c.debt*.1;c.debt-=v;led(c,'loan',-v)}taxYear(c);
   r.sum.c1=c.cash;brandYear(c,r);r.sum.gv=gv;r.sum.vp=[c.vp||null,valParts(c)];Object.assign(r,{gone,kids,led:{...c.led},val:clubVal(c)});c.hist.push({s:S.season,lg:r.lg,pos:r.pos,up:r.up,dn:r.dn,rev:r.rev,val:r.val,cash:c.cash,mood:c.mood,at:attAvg(c),t:r.t0});memYear(c,r)}
  scnYear(rec); powerYear(rec);S.rec={s:S.season,l:rec};S.log.push({s:S.season,W:S.W,V:S.my.reduce((s,c)=>s+clubVal(c)*c.own/100,0)});S.over=1}
-function nextSeason(){S.over=0;S.season++;S.inbox=[];S.neg={};ntSummer();startSeason();ntNews();powerStart();for(const c of S.my)if(c.pen){S.T[c.id].s[6]-=c.pen;c.pen=0}}
+function nextSeason(){S.over=0;S.cel=[];S.season++;S.inbox=[];S.neg={};ntSummer();startSeason();ntNews();powerStart();for(const c of S.my)if(c.pen){S.T[c.id].s[6]-=c.pen;c.pen=0}polAll()}
 
 /* ---------- דילמות ---------- */
 /* קהל מאוהב כבר קשה להלהיב: תוספת אהדה נחלשת ככל שהיא גבוהה */
@@ -323,6 +323,8 @@ function view(i){const c=club(i.c),d=i.d,g=c.mgr?c.mgr.n:'המאמן הזמני'
  case'cla':case'rol':return dealView(i,c);
  case'riv':case'bet':case'dead':return rview(i,c);
  case'budget':return{t:'תקציב העונה מחכה לאישורך',d:`היעד שהוצע: ${GOALS[c.goal]}. קבע תקציב העברות, תקרת שכר, אקדמיה, שיווק ומחיר כרטיס.`,go:'fin',o:[['לאשר את ההצעה',`העברות ${fm(c.bud.tr)}, שכר ${fm(c.bud.wage)}`,()=>'התקציב אושר.']]};
+ case'foe':return foeView(i,c);
+ case'fin':return finView(i,c);
  case'nomgr':return{t:'אין מאמן',d:'מאמן זמני מנהל את הקבוצה והתוצאות ייפגעו. בחר מאמן מהרשימה.',go:'mgr',o:[]};
  case'req':{const l=d.l.map(x=>mk(c,x)).filter(Boolean);return{t:`${g} מבקש חיזוק ב${PNM[d.pos]}`,d:`נשארו ${fm(Math.max(0,c.bud.tr))} בתקציב ההעברות ו-${fm(c.cash)} בקופה.`,pl:l,o:[...l.flatMap(p=>contested(c,p)?[[`להיכנס למכרז על ${p.n}`,`מחיר מבוקש ${fm(feeOf(p))}, יש מתחרים`,()=>({keep:1,auc:p.id})]]:[[`להביא את ${p.n}`,`${fm(feeOf(p))} ושכר ${fm(p.w)} לשנה`,()=>{const r=bidP(c,p.id,1);r.keep=1;return r}],[`להציע פחות על ${p.n}`,fm(feeOf(p)*.88),()=>{const r=bidP(c,p.id,.88);r.keep=!!mk(c,p.id);return r}]]),['לא עכשיו','המאמן יתאכזב',()=>{rl(c,-6);return'סירבת לבקשה.'}]]}}
  case'sell':{const p=P(c,d.p);if(!p)return{t:'ההצעה בוטלה',d:'השחקן כבר לא בסגל.',o:[['סגור','',()=>'']]};return{rv:d.b,t:`${TN(d.b)} רוצה את ${p.n}`,d:`ההצעה: ${fm(d.v)}. השווי המוערך: ${fm(valOf(p))}. התקציב שנשאר להם לחלון: ${fm(Math.max(d.v,buyLeft(d.b)))}. ${satOf(c)<1?`כבר מכרת ${mkS().n[c.id]} שחקנים בחלון הזה, והקונים מציעים פחות. `:''}${c.mgr?g+' אומר: "'+opin(c,p)+'".':''}`,pl:[p],o:[['למכור',fm(d.v),()=>{const key=opin(c,p);sellP(c,p.id,d.v,d.b);if(key!=='לא צריך אותו')rl(c,-7);rr(d.b,4,`קנה ממך את ${p.n}`);return`${p.n} נמכר תמורת ${fm(d.v)}.`}],['לפתוח מכרז','כמה מועדונים יתחרו, אולי יותר ואולי פחות',()=>{const key=opin(c,p);if(key!=='לא צריך אותו')rl(c,-7);return sellAuc(c,p,d.b,d.v)}],['לדרוש 25% יותר',fm(d.v*1.25),()=>{if(d.v*1.25>buyLeft(d.b)*1.001)return'"זה כל מה שיש לנו," הם אמרו, ופרשו מהמשא ומתן.';if(R()<.4+.08*c.staff.dof){sellP(c,p.id,d.v*1.25,d.b);rl(c,-6);return'הם הסכימו לשלם.'}return'הם פרשו מהמשא ומתן.'}],['לא למכירה','השחקן יבין, או לא',()=>{p.m-=d.v>valOf(p)*1.2?14:4;rl(c,4);rr(d.b,-5,`סירבת למכור לו את ${p.n}`);return'ההצעה נדחתה.'}]]}}
@@ -336,7 +338,7 @@ function view(i){const c=club(i.c),d=i.d,g=c.mgr?c.mgr.n:'המאמן הזמני'
 function inject(c,v){v=Math.min(v,S.W);S.W-=v;c.inv+=v;led(c,'own',v)}
 function draw(c,v){v=clamp(v,0,c.cash);led(c,'own',-v);S.W+=v*c.own/100;mo(c,-Math.min(12,2+v/Math.max(.01,sz(c))*10))}
 function decide(id,n){const i=S.inbox.find(x=>x.id===id);if(!i)return'';const o=view(i).o[n],mt=memPre(i,n);let r=o[2]();if(r&&(r.auc||r.pc||r.deal))return r;const keep=r&&r.keep;if(r&&r.m)r=r.m;if(!keep)S.inbox=S.inbox.filter(x=>x!==i);memPost(mt,r);checkAch();return r}
-function lapse(i){const c=club(i.c);if(!c)return;if(i.t==='arc')return arcLapse(i,c);if(i.t==='ev'&&EV[i.d.k]&&EV[i.d.k].lp){evView(i,c).o.at(-1)[2]();return}if(i.t==='cla')return dealView(i,c).o.at(-1)[2]();if(i.t==='req'||(i.t==='ask'&&askView(i,c).co))rl(c,-5);if(i.t==='crisis'&&c.cash<0){S.T[c.id].s[6]-=9;for(let k=0;k<4&&c.cash<revOf(c)*.03;k++){const b=c.P.filter(p=>p.loan==null).sort((a,b)=>valOf(b)-valOf(a))[0];sellP(c,b.id,valOf(b)*.5)}if(c.cash<0){c.debt+=-c.cash;c.cash=0}mo(c,-20);news(`${TN(c.id)} בפירוק זמני: 9 נקודות פחות.`,'bad',c.id)}if(i.t==='protest')mo(c,-4)}
+function lapse(i){const c=club(i.c);if(!c)return;if(i.t==='foe')return void foeView(i,c).o.at(-1)[2]();if(i.t==='arc')return arcLapse(i,c);if(i.t==='ev'&&EV[i.d.k]&&EV[i.d.k].lp){evView(i,c).o.at(-1)[2]();return}if(i.t==='cla')return dealView(i,c).o.at(-1)[2]();if(i.t==='req'||(i.t==='ask'&&askView(i,c).co))rl(c,-5);if(i.t==='crisis'&&c.cash<0){S.T[c.id].s[6]-=9;for(let k=0;k<4&&c.cash<revOf(c)*.03;k++){const b=c.P.filter(p=>p.loan==null).sort((a,b)=>valOf(b)-valOf(a))[0];sellP(c,b.id,valOf(b)*.5)}if(c.cash<0){c.debt+=-c.cash;c.cash=0}mo(c,-20);news(`${TN(c.id)} בפירוק זמני: 9 נקודות פחות.`,'bad',c.id)}if(i.t==='protest')mo(c,-4)}
 function build(c,k,opt){if(c.build.some(b=>b.k===k))return'כבר בונים את זה.';let cost,w,to;if(k==='cap'){if(megGo(c,'arena'))return'בונים עכשיו אצטדיון חדש.';({cost,w,to}=capOpt(c)[opt])}else{if(c.fac[k]>=5)return'רמה מרבית.';cost=facCost(k,c.fac[k]);w=FAC[k].w}
  if(cost>c.cash)return'אין מספיק מזומן בקופה.';led(c,'build',-cost);c.build.push({k,w,tot:w,to});onBuild(c);return'העבודות התחילו.'}
 function capOpt(c){const f=S.own.bg==='land'?.75:1,seat=n=>(n<6000?450:n<15000?1100:n<35000?2400:4200)*f;return[[1.2,8,'הרחבת יציע'],[1.6,16,'יציע חדש'],[2.4,30,'קומה שנייה מסביב']].map(([m,w,n])=>{const to=Math.min(110000,Math.round(c.cap*m/100)*100);return{n,to,w,cost:(to-c.cap)*seat(to)*(w===30?1.15:1)/1e6}})}
