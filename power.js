@@ -13,7 +13,7 @@ function evPut(c,k,p,x={},wk=4){const e=EV[k];add(c,'ev',{k,...x,d:e.d(c,p,x),..
 function powerStart(){for(const c of S.my){const w=c.pw;if(!w)continue;evPut(c,'raise');if(w.i!=null&&!club(w.i)&&S.T[w.i].c===S.T[c.id].c&&S.T[w.i].t===1)evPut(c,'inv',null,{r:w.i});c.pw=null}}
 /* פעם בכל חלון, כוכב שגדול על הליגה שלך מקבל הצעה */
 function powerWeek(c){const w=S.week;if(w!==2&&w!==20)return;const t=S.T[c.id],my=clubR(c),d=c.dom||0;if(R()>.2+.1*d)return;
- const l=c.P.filter(p=>p.loan==null&&p.age<=30&&p.o>=my-1&&!p.kin).sort((a,b)=>b.o-a.o).slice(0,4);for(const p of shuf(l)){const T=S.T.filter(x=>!club(x.id)&&x.c!==t.c&&x.r>p.o-7&&x.r<p.o+9&&(lgTv(x)>=lgTv(t)*2||(d>=2&&t.t===1&&x.t===1&&x.r>=my-6&&lgTv(x)>=lgTv(t)*.35)));if(!T.length)continue;const o=pick(T);riv(o.id);return evPut(c,'dream',p,{r:o.id,v:valOf(p)*rf(1.05,1.35)},3)}}
+ const l=c.P.filter(p=>p.loan==null&&p.age<=30&&p.o>=my-1&&!p.kin).sort((a,b)=>b.o-a.o).slice(0,4);for(const p of shuf(l)){const T=S.T.filter(x=>!club(x.id)&&x.c!==t.c&&x.r>p.o-7&&x.r<p.o+9&&(lgTv(x)>=lgTv(t)*2||(d>=2&&t.t===1&&x.t===1&&x.r>=my-6&&lgTv(x)>=lgTv(t)*.35))&&buyLeft(x.id)>=valOf(p)*.6);if(!T.length)continue;const o=pick(T);riv(o.id);return evPut(c,'dream',p,{r:o.id,v:Math.min(buyLeft(o.id),valOf(p)*satOf(c)*rf(1.05,1.35))},3)}}
 Object.assign(EV,{
 raise:{ok:()=>0,lp:1,t:'האלופים רוצים את חלקם',d:c=>`הקפטן ${top1(c).n} הגיע עם רשימה: ההרכב הראשון מבקש תוספת של ${Math.round(raiseX(c)*100)}% אחרי האליפות. "הליגה כולה רוצה אותנו," הוא מזכיר.`,o:[
 ['להעלות את השכר',c=>'-'+fm(xiW(c)*raiseX(c))+' בכל שנה, מורל גבוה',c=>{const f=raiseX(c),v=xiW(c)*f;xi(c).forEach(p=>{if(p&&p.loan==null)p.w*=1+f});c.bud.wage+=v;pm(c,9);return'חתמת על אחת עשרה תוספות. האווירה באימון מצוינת.'}],
