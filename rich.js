@@ -29,7 +29,7 @@ const netOn=k=>S.my.length>1&&!!(S.net&&S.net[k]),netBest=(c,k,f)=>netOn(k)?Math
 const netCost=()=>S.my.reduce((s,c)=>s+pz(c)*.06,0),netOut=c=>S.my.length>1&&S.net?sz(c)*.012*Object.keys(NET).filter(netOn).length:0;
 function netBuy(k){const v=netCost();if(S.my.length<2)return'צריך לפחות שני מועדונים.';if(netOn(k))return'כבר פועל.';if(v>S.W)return'אין לך מספיק בהון האישי.';S.W-=v;S.net=S.net||{};S.net[k]=1;news(`${NET[k].n}: כל המועדונים שלך עובדים עכשיו יחד.`,'good');return`${NET[k].n}: התחלנו.`}
 /* השאלה בין מועדונים שלך: השחקן נרשם גם אצל השולח (lo) וגם אצל המקבל (loan), וחוזר בקיץ עם ההתקדמות שלו */
-function lendNo(c,p,d){return!winOpen()?'חלון ההעברות סגור.':p.loan!=null?'הוא מושאל אצלך.':d.P.length>=30?'הסגל שם מלא.':p.o-clubR(d)>12?'הרמה שם נמוכה מדי בשבילו.':p.o<clubR(d)-9?'הוא חלש מדי בשביל הסגל שם.':''}
+function lendNo(c,p,d){if(noBuyS(d))return'לא בתרחיש הזה';return!winOpen()?'חלון ההעברות סגור.':p.loan!=null?'הוא מושאל אצלך.':d.P.length>=30?'הסגל שם מלא.':p.o-clubR(d)>12?'הרמה שם נמוכה מדי בשבילו.':p.o<clubR(d)-9?'הוא חלש מדי בשביל הסגל שם.':''}
 function lendSis(c,p,d){const e=lendNo(c,p,d);if(e)return e;c.P=c.P.filter(x=>x!==p);c.lo.push({...p,at:d.id});d.P.push({...p,m:72,loan:c.id,g:0,ap:0});fill(c);for(const x of[c,d])news(`${p.n} הושאל מ${TN(c.id)} ל${TN(d.id)} עד הקיץ.`,'',x.id);return`${p.n} יצא להשאלה ב${TN(d.id)}.`}
 /* מחזיר true אם השחקן שייך למועדון אחר שלך, ומעדכן אותו שם */
 function lendBack(d,p){const c=p.loan>=0&&club(p.loan);if(!c)return false;const q=(c.lo||[]).find(x=>x.id===p.id)||c.P.find(x=>x.id===p.id);if(q){q.o=Math.max(q.o,p.o);q.inj=p.inj;if(c.lo.includes(q))q.sb=1}return true}

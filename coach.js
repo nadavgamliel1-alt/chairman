@@ -69,7 +69,7 @@ function askWeek(c){const m=c.mgr;if(!m||S.week>=YR||has(c,'ask'))return;const n
  if(R()>(w?.42:.1))return;
  const ext=c.P.filter(p=>p.loan==null&&p.y<=2&&p.age<34&&!no.includes('y'+p.id)&&(x.includes(p)||(p.age<=21&&p.p>S.T[c.id].r+2))).sort((a,b)=>a.y-b.y||b.o-a.o)[0];if(ext)o.push('ext');
  if(w&&c.P.length>19){const out=c.P.filter(p=>p.loan==null&&!no.includes('s'+p.id)&&!p.home&&!x.includes(p)&&p.age>21&&(p.age>29||p.m<45||p.p<S.T[c.id].r)).sort((a,b)=>b.w-a.w)[0];if(out)o.push('out')}
- if(w&&!has(c,'req')&&c.P.length<30&&!(c.ban>=S.season))o.push('want','want');if(!o.length)return;
+ if(w&&!noBuyS(c)&&!has(c,'req')&&c.P.length<30&&!(c.ban>=S.season))o.push('want','want');if(!o.length)return;
  const k=pick(o);if(k==='want'){const t=target(c);if(!t)return;const f=feeOf(t);if(f<=c.auto&&inB(c,t,f)&&!contested(c,t)){sign(c,t,f);rl(c,3);return}add(c,'ask',{k,p:t.id},2)}
  else if(k==='ext')add(c,'ask',{k,p:ext.id},3);
  else{let p=c.P.filter(p=>p.loan==null&&!no.includes('s'+p.id)&&!p.home&&!x.includes(p)&&p.age>21&&(p.age>29||p.m<45||p.p<S.T[c.id].r)).sort((a,b)=>b.w-a.w)[0];const s=fic(c);if(m.ego>55&&R()<.15&&s&&s.loan==null&&x.includes(s)&&!no.includes('s'+s.id))p=s;const q=p&&bidFor(c,p,.85,1.1);if(q)add(c,'ask',{k,p:p.id,v:q.v,b:q.b},2)}}

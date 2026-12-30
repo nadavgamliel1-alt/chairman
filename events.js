@@ -76,7 +76,7 @@ sclose:{s:5,ok:c=>S.week>=30&&posOf(c.id)>6&&!downZ(c),t:'עונה בלי מתח
 });
 const evT=(k,c,p,d)=>typeof k.t==='function'?k.t(c,p,d):k.t;
 function mkEv(c){const l=Object.keys(EV).filter(k=>{const e=EV[k];return(!e.ok||e.ok(c))&&(!e.pl||e.pl(c))});if(!l.length)return;const k=fresh('ev',l,k=>sc(EV[k],c),95),p=EV[k].pl&&EV[k].pl(c);add(c,'ev',{k,d:EV[k].d(c,p),...(p?{p:p.id}:{}),...(lastR(c)?{r:lastR(c).o}:{}),t:evT(EV[k],c,p)},3)}
-function evView(i,c){const d=i.d,k=EV[d.k],p=d.p!=null?P(c,d.p):null;if(!k||((k.pl||d.p!=null)&&!p))return{t:'זה כבר הסתדר',d:'מי שהיה במרכז העניין כבר לא במועדון.',o:[['סגור','',()=>'']]};return{t:d.t||evT(k,c,p,d),d:d.d,o:(typeof k.o==='function'?k.o(c,p,d):k.o).map(o=>[o[0],o[1](c,p,d),()=>o[2](c,p,d)])}}
+function evView(i,c){const d=i.d,k=EV[d.k],p=d.p!=null?P(c,d.p):null;if(!k||((k.pl||d.p!=null)&&!p))return{t:'זה כבר הסתדר',d:'מי שהיה במרכז העניין כבר לא במועדון.',o:[['סגור','',()=>'']]};return{mem:k.q?`${k.q(d)}, ${agoT(d.s0)}.`:'',t:d.t||evT(k,c,p,d),d:d.d,o:(typeof k.o==='function'?k.o(c,p,d):k.o).map(o=>[o[0],o[1](c,p,d),()=>o[2](c,p,d)])}}
 
 /* ---------- מיזמים והשקעות של הבעלים. התוצאה מגיעה אחרי כמה שבועות ---------- */
 /* c: חלק מההון, p: סיכוי, m: מכפיל, w: שבועות, g/b: מה קרה */
