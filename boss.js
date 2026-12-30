@@ -55,7 +55,7 @@ function ceoTry(c,i,v){const K=S,j=JSON.stringify(S),lim=revOf(c)*CEL2[c.ceo.lim
  return big||!o.length?-1:o.indexOf(Math.max(...o))}
 function ceoPick(c,i){if(i.t==='ev'&&EV[i.d.k]&&EV[i.d.k].own)return-1;const k=ceoK(c,i),v=view(i),lim=revOf(c)*CEL2[c.ceo.lim];if(!k||!c.ceo.on[k]||!v.o.length||v.hot&&k!=='con')return-1;
  if(k==='spo'){const l=i.d.o.map((o,n)=>[o.v+(o.wb||0)*12-(o.bad?1e9:0),n]).sort((a,b)=>b[0]-a[0]);return l[0][1]}
- if(k==='con'){const room=roomW(c);if(i.t==='ask'){const p=P(c,i.d.p);return p&&v.o.length>1&&Math.max(p.w,wageOf(p.o,S.T[c.id]))*1.12-p.w<=room?0:-1}const l=conL(c).filter(p=>opin(c,p)!=='לא צריך אותו');return conL(c).length&&l.reduce((s,p)=>s+renewW(c,p)-p.w,0)<=room?1:-1}
+ if(k==='con'){const room=roomW(c);if(i.t==='ask'){const p=P(c,i.d.p);return p&&v.o.length>1&&Math.max(curW(c,p),wageOf(p.o,S.T[c.id]))*1.12-p.w<=room?0:-1}const l=conL(c).filter(p=>opin(c,p)!=='לא צריך אותו');return conL(c).length&&l.reduce((s,p)=>s+renewW(c,p)-p.w,0)<=room?1:-1}
  if(k==='yth')return v.o.length>2&&boyCost(c)*.6<=lim&&boyCost(c)*.6<=c.cash?1:-1;
  if(k==='sel'){const p=P(c,i.d.p);if(!p)return 0;const u=opin(c,p)==='לא צריך אותו'&&!p.home&&!p.kin;return u&&i.d.v>=valOf(p)*.95&&c.P.length>19?0:!u&&i.d.v>valOf(p)*1.15||u&&i.d.v>=valOf(p)*.8?-1:3}
  return ceoTry(c,i,v)}

@@ -2,7 +2,7 @@
 const winK=()=>S.season*2+(S.week>=12?1:0);
 function mkS(){if(!S.bs||S.bs.k!==winK())S.bs={k:winK(),b:{},n:{}};return S.bs}
 /* כמה נשאר למועדון להוציא בחלון הזה. התקציב קבוע לכל חלון, ולכן אותה הצעה לא משתנה בין מסכים */
-const buyLeft=id=>{const h=((id*7919+winK()*104729)>>>0)%997/997;return Math.max(0,commOf(S.T[id].r)*(S.T[id].r<67?1.7:1)*(.55+.95*h)-(mkS().b[id]||0))};
+const buyLeft=id=>{const h=((id*7919+winK()*104729)>>>0)%997/997;return Math.max(0,commOf(S.T[id].r)*(S.T[id].r<67?1.7:1)*(.25+.55*h)-(mkS().b[id]||0))};
 /* רוויה: רק למועדונים בינוניים ומעלה, מהמכירה השלישית בחלון המחיר יורד */
 const satOf=c=>S.T[c.id].t>2||sz(c)<4?1:[1,1,.86,.72,.6,.5][Math.min(5,mkS().n[c.id]||0)];
 function sold(c,v,to){const m=mkS();if(to!=null&&!club(to))m.b[to]=(m.b[to]||0)+v;if(v>sz(c)*.03)m.n[c.id]=(m.n[c.id]||0)+1}

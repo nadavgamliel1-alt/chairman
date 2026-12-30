@@ -32,9 +32,11 @@ function onBuild(c){const p=promOpen(c,'build');if(p)promEnd(c,p,1)}
 
 /* ---------- אקדמיה עם פנים ---------- */
 const BTR=['עקשן','ביישן','מנהיג','ליצן','פרפקציוניסט','אמן כדור','רץ בלי סוף','קר רוח'];
-function mkBoy(c,age,x={}){const r=S.T[c.id].r,q=r-11+byL(c,'campus',[0,3,4.5,6])+acOf(c)*1.1+Math.min(4,c.bud.acad/Math.max(.02,sz(c))*8)+gs()*2,nat=R()<.85?S.T[c.id].c:pick(Object.keys(COUNTRY));return{id:S.nid++,n:mkName(nat),nat,pos:pick('GDDDMMMFFF'),age,o:Math.round(clamp(q-(17-age)*3,15,80)),p:Math.round(clamp(q+rf(5,17)+acOf(c)*1.7,30,95)),a:rf(.1,.9),tr:pick(BTR),f:ri(1,9999),...x}}
+/* רוב הנערים של מועדון גדול יהיו שחקני ליגה טובים. אחד מכמה עשרות באמת מיוחד */
+const youP=x=>x>78?78+(x-78)*.28+(R()<.08?rf(4,9):0):x;
+function mkBoy(c,age,x={}){const r=S.T[c.id].r,q=r-11+byL(c,'campus',[0,3,4.5,6])+acOf(c)*1.1+Math.min(4,c.bud.acad/Math.max(.02,sz(c))*8)+gs()*2,nat=R()<.85?S.T[c.id].c:pick(Object.keys(COUNTRY));return{id:S.nid++,n:mkName(nat),nat,pos:pick('GDDDMMMFFF'),age,o:Math.round(clamp(q-(17-age)*3,15,80)),p:Math.round(clamp(youP(q+rf(5,17)+acOf(c)*1.7),30,95)),a:rf(.1,.9),tr:pick(BTR),f:ri(1,9999),...x}}
 const boyEst=(c,y)=>{const w=Math.max(2,10-sctOf(c)*1.3-(y.age-14)*1.6);return[Math.round(y.p-y.a*w),Math.round(y.p+(1-y.a)*w)]};
-const boyVal=y=>valOf({o:(y.o+y.p*1.4)/2.4,p:y.p,age:17,y:3})*.4;
+const boyVal=y=>valOf({o:(y.o+y.p*1.4)/2.4,p:y.p,age:17,y:3})*.28;
 const boyCost=c=>Math.max(.002,sz(c)*.012);
 function boyUp(c,y){c.yth=c.yth.filter(x=>x!==y);const p=mkP(y.pos,y.o,S.T[c.id],{age:y.age,y:4,p:Math.max(y.o,y.p)});Object.assign(p,{n:y.n,nat:y.nat,home:1,paid:0});if(y.kin)p.kin=1;p.w*=.6;c.P.push(p);return p}
 function boyAct(c,id,k){const y=c.yth.find(x=>x.id===id);if(!y)return'';if(k==='coach'){if(y.co===S.season)return'כבר קיבל אימון אישי העונה.';if(c.cash<boyCost(c))return'אין מספיק בקופה.';pay(c,boyCost(c)/sz(c));y.co=S.season;const g=ri(0,3);y.p=Math.min(95,y.p+g);y.o+=1;return g>1?`${y.n} עשה קפיצה גדולה.`:g?`${y.n} משתפר.`:`${y.n} עובד קשה. עוד לא רואים תוצאות.`}

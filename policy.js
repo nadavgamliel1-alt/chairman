@@ -16,7 +16,7 @@ function polPick(c,i){const q=c.pol,d=i.d;
  if(i.t==='sell'){const p=P(c,d.p);if(!p)return 0;return(q.home&&p.home)||(q.low&&d.v<valOf(p)*q.low)?3:-1}
  if(i.t.startsWith('spo'))return q.spo?(l=>l.length?l[0][1]:-1)(d.o.map((o,n)=>[o.v+(o.wb||0)*12,n,o.bad]).filter(x=>!x[2]).sort((a,b)=>b[0]-a[0])):-1;
  if(i.t==='contracts'){if(!q.con)return-1;const l=conL(c).filter(p=>opin(c,p)!=='לא צריך אותו');return conL(c).length&&l.reduce((s,p)=>s+renewW(c,p)-p.w,0)<=roomW(c)?1:-1}
- if(i.t==='ask'&&d.k==='ext'){const p=P(c,d.p);return q.con&&p&&view(i).o.length>1&&Math.max(p.w,wageOf(p.o,S.T[c.id]))*1.12-p.w<=roomW(c)?0:-1}
+ if(i.t==='ask'&&d.k==='ext'){const p=P(c,d.p);return q.con&&p&&view(i).o.length>1&&Math.max(curW(c,p),wageOf(p.o,S.T[c.id]))*1.12-p.w<=roomW(c)?0:-1}
  if(i.t==='ask'&&d.k==='out'){const p=P(c,d.p);return q.req&&p&&view(i).o.length>1&&!xi(c).includes(p)&&!(q.home&&p.home)&&d.v>=valOf(p)*.85?0:-1}
  if(i.t==='yth')return q.yth&&view(i).o.length>2&&boyCost(c)*.6<=c.cash*.5?1:-1;
  if(i.t==='budget')return q.bud?0:-1;

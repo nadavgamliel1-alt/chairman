@@ -19,7 +19,7 @@ const dealVal=(d,o)=>{const A=AGT[d.a.k];return 100*o.w+AB[o.b][2]*A.b+AC[o.c][2
 const dealBon=(d,o)=>d.w0*o.w*AB[o.b][1],dealCl=(p,o)=>valOf({...p,y:3})*AC[o.c][1];
 function dealAsk(d){const k=d.a.k,o={w:1,y:d.yp,b:k==='cash'?2:k==='wage'||k==='dad'?0:1,c:k==='exit'?2:0,r:k==='play'||k==='dad'?2:0};o.w=Math.max(d.wg?1.25:1,Math.ceil((d.need+12-dealVal(d,{...o,w:0}))*2)/200);return o}
 /* fee: מה שסוכם עם המועדון המוכר. x: התחייבויות מהמכרז */
-function dealNew(c,p,fee,k,x={}){const a=agentOf(p),w0=k==='ext'?Math.max(p.w,wageOf(p.o,S.T[c.id])*domW(c)):p.w*domW(c),yp=p.age>=30?5:p.age<=23?3:4,key=opin(c,p),A=AGT[a.k];
+function dealNew(c,p,fee,k,x={}){const a=agentOf(p),w0=k==='ext'?Math.max(curW(c,p),wageOf(p.o,S.T[c.id])*domW(c)):p.w*domW(c),yp=p.age>=30?5:p.age<=23?3:4,key=opin(c,p),A=AGT[a.k];
  const d=S.deal={c:c.id,p:p.id,n:p.n,k,fee,a,w0,yp,pat:A.p,mx:A.p,rd:0,sat:0,...x,log:[]};
  d.nj=rf(-8,9);d.lo=-8;d.need=100+A.x+d.nj-agRel(a.id)*.07-nego()*25+(dif().f-1)*25+(key==='לא צריך אותו'&&k!=='ext'?5:0)+(k==='ext'?(60-p.m)*.12:0);
  d.o={w:d.wg?1.25:1,y:yp,b:0,c:0,r:0};d.ask=dealAsk(d);
