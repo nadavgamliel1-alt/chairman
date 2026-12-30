@@ -74,9 +74,9 @@ buyx:{s:4,ok:c=>ago(c.lin,4)&&c.lin.v>sz(c)*.3,t:'טקס לשחקן החדש?',d
 wage:{s:4,ok:c=>wages(c)>c.bud.wage*1.02,t:'השכר דולף לעיתון',d:c=>`רשימת המשכורות פורסמה. ${TN(c.id)} משלמת ${fm(wages(c))} בשנה, יותר מהתקרה שקבעת.`,o:[['שיחה פתוחה עם הסגל',()=>'כנות',c=>{pm(c,4);return'הסברת הכול. שניים ביקשו העלאה בכל זאת.'}],['לחפש את המדליף',()=>'חדר ההלבשה ייכנס ללחץ',c=>{pm(c,-6);rl(c,-3);return'זה היה המדפיס. מילולית.'}],['"אנחנו משלמים על איכות"',()=>'הצהרה',c=>{S.tone.bold++;mo(c,R()<.5?4:-4);return'חצי מהיציע מסכים.'}]]},
 sclose:{s:5,ok:c=>S.week>=30&&posOf(c.id)>6&&!downZ(c),t:'עונה בלי מתח',d:c=>`מקום ${posOf(c.id)}, אין מה להרוויח ואין מה להפסיד. ${c.mgr?c.mgr.n+' שואל':'הצוות שואל'} מה חשוב לך עד הסוף.`,o:[['לתת לצעירים לשחק',()=>'השקעה בעתיד',c=>{c.P.filter(p=>p.age<=21).forEach(p=>{p1(p,12);p.p=Math.min(95,p.p+1)});return'שלושה בני עשרים בהרכב. הסבתות ביציע.'}],['לסיים חזק',()=>'גאווה',c=>{pm(c,6);mo(c,3);return'"אין משחקים לא חשובים." תלו את זה בחדר.'}],['להתחיל לתכנן את הקיץ',()=>'המאמן יעריך',c=>{rl(c,8);return'לוח מחיק, שני קפה ורשימה ארוכה.'}]]}
 });
-const evT=(k,c,p)=>typeof k.t==='function'?k.t(c,p):k.t;
+const evT=(k,c,p,d)=>typeof k.t==='function'?k.t(c,p,d):k.t;
 function mkEv(c){const l=Object.keys(EV).filter(k=>{const e=EV[k];return(!e.ok||e.ok(c))&&(!e.pl||e.pl(c))});if(!l.length)return;const k=fresh('ev',l,k=>sc(EV[k],c),95),p=EV[k].pl&&EV[k].pl(c);add(c,'ev',{k,d:EV[k].d(c,p),...(p?{p:p.id}:{}),...(lastR(c)?{r:lastR(c).o}:{}),t:evT(EV[k],c,p)},3)}
-function evView(i,c){const d=i.d,k=EV[d.k],p=d.p!=null?P(c,d.p):null;if(!k||(k.pl&&!p))return{t:'זה כבר הסתדר',d:'מי שהיה במרכז העניין כבר לא במועדון.',o:[['סגור','',()=>'']]};return{t:d.t||evT(k,c,p),d:d.d,o:k.o.map(o=>[o[0],o[1](c,p),()=>o[2](c,p,d)])}}
+function evView(i,c){const d=i.d,k=EV[d.k],p=d.p!=null?P(c,d.p):null;if(!k||((k.pl||d.p!=null)&&!p))return{t:'זה כבר הסתדר',d:'מי שהיה במרכז העניין כבר לא במועדון.',o:[['סגור','',()=>'']]};return{t:d.t||evT(k,c,p,d),d:d.d,o:k.o.map(o=>[o[0],o[1](c,p,d),()=>o[2](c,p,d)])}}
 
 /* ---------- מיזמים והשקעות של הבעלים. התוצאה מגיעה אחרי כמה שבועות ---------- */
 /* c: חלק מההון, p: סיכוי, m: מכפיל, w: שבועות, g/b: מה קרה */

@@ -160,7 +160,7 @@ function clubWeek(c){const f=forecast(c),W=1/YR;
  c.price>px(S.T[c.id])*1.3&&(c.mood=clamp(c.mood-.25,0,100));c.mood+=(50-c.mood)*.018;
  c.P.forEach(p=>{if(p.inj)p.inj--;p.m+=(60-p.m)*.03;if(p.age<=22&&p.o<p.p&&R()<.018+.008*c.fac.train+(c.mgr?c.mgr.dev/6000:0))p.o++});
  c.build=c.build.filter(b=>{if(--b.w>0)return true;if(b.k==='cap'){c.cap=b.to;news(`הבנייה הושלמה: אצטדיון ${c.st} מכיל עכשיו ${num(c.cap)} צופים.`,'good');c.mood=clamp(c.mood+4,0,100)}else if(b.k.startsWith('ct:'))cityDone(c,b);else{c.fac[b.k]++;news(`${FAC[b.k].n} של ${TN(c.id)} שודרג לרמה ${c.fac[b.k]}.`,'good')}return false});
- const w=S.week;if(w===18)c.mk=market(c);rivWeek(c);lifeWeek(c);coachWeek(c);askWeek(c);extraWeek(c);dealWeek(c);arcWeek(c);trkWeek(c);
+ const w=S.week;if(w===18)c.mk=market(c);rivWeek(c);lifeWeek(c);coachWeek(c);askWeek(c);powerWeek(c);extraWeek(c);dealWeek(c);arcWeek(c);trkWeek(c);
  if(w<YR){
   if(winOpen()&&c.mgr&&R()<.6&&!has(c,'req'))mkReq(c);
   if(winOpen()&&R()<.38)mkSell(c);
@@ -234,7 +234,7 @@ function bidP(c,id,pc){const m=mk(c,id);const fee=m?feeOf(m)*pc:0,e=noBuy(c,m,fe
 function sellP(c,id,v,to){const p=c.P.find(x=>x.id===id);if(!p)return;onSell(c,p,v);if(p.so!=null&&!club(p.so))led(c,'tout',-v*.15);delete p.so;const best=[...c.P].sort((a,b)=>b.o-a.o).indexOf(p)<3;c.P=c.P.filter(x=>x!==p);toWorld(p,to);led(c,'tin',v);c.bud.tr+=v*.5;if(best)c.mood=clamp(c.mood-6,0,100);fill(c);news(`${p.n} נמכר מ${TN(c.id)} תמורת ${fm(v)}.`)}
 function fill(c){const t=S.T[c.id],need={G:2,D:6,M:5,F:4};for(const k in need)while(c.P.filter(p=>p.pos===k).length<need[k])c.P.push(mkP(k,S.T[c.id].r-6+gs(),t,{age:ri(18,21),y:2}))}
 const opin=(c,p)=>{const l=xi(c).filter(x=>x&&x.pos===p.pos).map(x=>x.o),mn=Math.min(...l);return p.o>=Math.max(...l)?'שחקן מפתח':p.o>mn?'ישחק בהרכב':p.p>mn+3?'לעתיד':'לא צריך אותו'};
-function renew(c,p,k=1.12){p.w=Math.max(p.w,wageOf(p.o,S.T[c.id]))*k;p.y+=3;p.m=clamp(p.m+10,0,100)}
+function renew(c,p,k=1.12){p.w=Math.max(p.w,wageOf(p.o,S.T[c.id])*domW(c))*k;p.y+=3;p.m=clamp(p.m+10,0,100)}
 function mkReq(c){const x=xi(c),wk=['G','D','M','F'].map(k=>[k,x.filter(p=>p&&p.pos===k).reduce((s,p,_,a)=>s+p.o/a.length,0)]).sort((a,b)=>a[1]-b[1]),pos=R()<.65?wk[0][0]:pick('DMF'),mn=Math.min(...x.filter(p=>p&&p.pos===pos).map(p=>p.o),99);
  const l=c.mk.filter(p=>p.pos===pos&&p.o>mn&&feeOf(p)<Math.max(c.bud.tr,sz(c)*.3)*1.4&&feeOf(p)<c.cash*1.2&&!noBuy(c,p,0)).sort((a,b)=>(b.o-a.o)||(a.fee-b.fee)).slice(0,2);if(!l.length)return;
  const lf=feeOf(l[0]);if(!contested(c,l[0])&&lf<=c.auto&&lf<=c.bud.tr&&lf<=c.cash&&wages(c)+l[0].w<=c.bud.wage&&c.P.length<30&&!(c.ban>=S.season)){sign(c,l[0],lf);c.mgr.rel=clamp(c.mgr.rel+3,0,100);return}
@@ -275,8 +275,8 @@ function endSeason(){const old={},rec=[];S.euq=qualify();
   t.r=clubR(c);t.b=t.r;const od=px({c:t.c,t:t.t+(r.up?1:r.dn?-1:0)})||px(t);c.price=Math.max(1,Math.round(c.price*px(t)/od));
   if(c.debt>0){const v=c.debt*.1;c.debt-=v;led(c,'loan',-v)}
   Object.assign(r,{gone,kids,led:{...c.led},val:clubVal(c)});c.hist.push({s:S.season,lg:r.lg,pos:r.pos,up:r.up,dn:r.dn,rev:r.rev,val:r.val,cash:c.cash,mood:c.mood,at:attAvg(c),t:r.t0})}
- S.rec={s:S.season,l:rec};S.log.push({s:S.season,W:S.W,V:S.my.reduce((s,c)=>s+clubVal(c)*c.own/100,0)});S.over=1}
-function nextSeason(){S.over=0;S.season++;S.inbox=[];S.neg={};startSeason();for(const c of S.my)if(c.pen){S.T[c.id].s[6]-=c.pen;c.pen=0}}
+ powerYear(rec);S.rec={s:S.season,l:rec};S.log.push({s:S.season,W:S.W,V:S.my.reduce((s,c)=>s+clubVal(c)*c.own/100,0)});S.over=1}
+function nextSeason(){S.over=0;S.season++;S.inbox=[];S.neg={};startSeason();powerStart();for(const c of S.my)if(c.pen){S.T[c.id].s[6]-=c.pen;c.pen=0}}
 
 /* ---------- דילמות ---------- */
 /* קהל מאוהב כבר קשה להלהיב: תוספת אהדה נחלשת ככל שהיא גבוהה */
@@ -331,7 +331,7 @@ function view(i){const c=club(i.c),d=i.d,g=c.mgr?c.mgr.n:'המאמן הזמני'
 function inject(c,v){v=Math.min(v,S.W);S.W-=v;c.inv+=v;led(c,'own',v)}
 function draw(c,v){v=clamp(v,0,c.cash);led(c,'own',-v);S.W+=v*c.own/100;mo(c,-Math.min(12,2+v/Math.max(.01,sz(c))*10))}
 function decide(id,n){const i=S.inbox.find(x=>x.id===id);if(!i)return'';const o=view(i).o[n];let r=o[2]();if(r&&(r.auc||r.pc||r.deal))return r;const keep=r&&r.keep;if(r&&r.m)r=r.m;if(!keep)S.inbox=S.inbox.filter(x=>x!==i);checkAch();return r}
-function lapse(i){const c=club(i.c);if(!c)return;if(i.t==='arc')return arcLapse(i,c);if(i.t==='cla')return dealView(i,c).o.at(-1)[2]();if(i.t==='req'||(i.t==='ask'&&askView(i,c).co))rl(c,-5);if(i.t==='crisis'&&c.cash<0){S.T[c.id].s[6]-=9;for(let k=0;k<4&&c.cash<revOf(c)*.03;k++){const b=c.P.filter(p=>p.loan==null).sort((a,b)=>valOf(b)-valOf(a))[0];sellP(c,b.id,valOf(b)*.5)}if(c.cash<0){c.debt+=-c.cash;c.cash=0}mo(c,-20);news(`${TN(c.id)} בפירוק זמני: 9 נקודות פחות.`,'bad')}if(i.t==='protest')mo(c,-4)}
+function lapse(i){const c=club(i.c);if(!c)return;if(i.t==='arc')return arcLapse(i,c);if(i.t==='ev'&&EV[i.d.k]&&EV[i.d.k].lp){evView(i,c).o.at(-1)[2]();return}if(i.t==='cla')return dealView(i,c).o.at(-1)[2]();if(i.t==='req'||(i.t==='ask'&&askView(i,c).co))rl(c,-5);if(i.t==='crisis'&&c.cash<0){S.T[c.id].s[6]-=9;for(let k=0;k<4&&c.cash<revOf(c)*.03;k++){const b=c.P.filter(p=>p.loan==null).sort((a,b)=>valOf(b)-valOf(a))[0];sellP(c,b.id,valOf(b)*.5)}if(c.cash<0){c.debt+=-c.cash;c.cash=0}mo(c,-20);news(`${TN(c.id)} בפירוק זמני: 9 נקודות פחות.`,'bad')}if(i.t==='protest')mo(c,-4)}
 function build(c,k,opt){if(c.build.some(b=>b.k===k))return'כבר בונים את זה.';let cost,w,to;if(k==='cap'){({cost,w,to}=capOpt(c)[opt])}else{if(c.fac[k]>=5)return'רמה מרבית.';cost=facCost(k,c.fac[k]);w=FAC[k].w}
  if(cost>c.cash)return'אין מספיק מזומן בקופה.';led(c,'build',-cost);c.build.push({k,w,tot:w,to});onBuild(c);return'העבודות התחילו.'}
 function capOpt(c){const f=S.own.bg==='land'?.75:1,seat=n=>(n<6000?450:n<15000?1100:n<35000?2400:4200)*f;return[[1.2,8,'הרחבת יציע'],[1.6,16,'יציע חדש'],[2.4,30,'אצטדיון חדש']].map(([m,w,n])=>{const to=Math.min(110000,Math.round(c.cap*m/100)*100);return{n,to,w,cost:(to-c.cap)*seat(to)*(w===30?1.15:1)/1e6}})}
