@@ -167,7 +167,7 @@ function clubWeek(c){const f=forecast(c),W=1/YR;
   if(w===25&&c.P.some(p=>p.y<=1&&p.loan==null))add(c,'contracts',{},8);
   if(w===28&&c.mgr&&c.mgr.y<=1)add(c,'mgrdeal',{},8);
   if(!c.mgr&&!has(c,'nomgr'))add(c,'nomgr',{},4);
-  if(R()<.13&&!has(c,'ev'))mkEv(c);
+  if(R()<.16&&!has(c,'ev'))mkEv(c);
   const p=posOf(c.id),n=S.L[lkey(S.T[c.id])].length;if(c.mgr&&w>12&&R()<.02&&p<=c.exp-3)add(c,'poach',{f:Math.max(.05,c.mgr.w*rf(1.5,3)),b:nemOf(c)},3);
   if(c.mgr&&c.mgr.rel<12){news(`${c.mgr.n} התפטר מ${TN(c.id)}: "אי אפשר לעבוד עם הבעלים הזה".`,'bad');c.mgr=null;add(c,'nomgr',{},4)}
   if(w>8&&c.mood<22&&R()<.25&&!has(c,'protest'))add(c,'protest',{},3);
@@ -219,7 +219,7 @@ function mkMgr(r,c){const q=clamp(r+gs()*5,30,92),nat=natIn(c),g=k=>Math.round(c
  return{id:S.nid++,n:mkName(nat),nat,age:ri(36,66),tac,mot,dev,ego:ri(15,90),w:Math.max(.02,.035*Math.pow(1.13,o-50)*rf(.8,1.25)),y:ri(1,3),rel:60,sty:pick(['לחץ גבוה','החזקת כדור','הגנה ומתפרצות','משחק ישיר','גמיש'])}}
 function mgrList(c){if(!c.ml||c.mlw!==S.season*100+Math.floor(S.week/4)){c.mlw=S.season*100+Math.floor(S.week/4);c.ml=[...Array(7)].map((_,i)=>mkMgr(c.rep+(i-2)*1.6+(S.own.bg==='star'?2:0),S.T[c.id].c));c.ml.forEach(m=>{const g=(m.tac+m.mot)/2-c.rep;m.w*=1+Math.max(0,g-4)*.09})}return c.ml}
 const fireCost=c=>c.mgr?c.mgr.w*c.mgr.y*.5:0;
-function hire(c,m){if(c.mgr)fire(c);c.mgr={...m,y:3,rel:65};c.ml=c.ml.filter(x=>x.id!==m.id);S.inbox=S.inbox.filter(i=>!(i.c===c.id&&(i.t==='nomgr'||i.t==='mgrdeal')));c.P.forEach(p=>p.m=clamp(p.m+4,0,100));news(`${m.n} הוא המאמן החדש של ${TN(c.id)}.`)}
+function hire(c,m){if(c.mgr)fire(c);c.mgr={...m,y:3,rel:65};c.mgn={w:abs()};c.ml=c.ml.filter(x=>x.id!==m.id);S.inbox=S.inbox.filter(i=>!(i.c===c.id&&(i.t==='nomgr'||i.t==='mgrdeal')));c.P.forEach(p=>p.m=clamp(p.m+4,0,100));news(`${m.n} הוא המאמן החדש של ${TN(c.id)}.`)}
 function fire(c){coachOut(c);led(c,'misc',-fireCost(c));news(`${c.mgr.n} פוטר מ${TN(c.id)}. פיצויים: ${fm(fireCost(c))}.`,'bad');c.mgr=null;S.inbox=S.inbox.filter(i=>!(i.c===c.id&&(i.t==='req'||i.t==='mgrdeal'||i.t==='poach'||i.t==='co'||i.t==='ask')))}
 
 /* ---------- שוק ---------- */
@@ -299,7 +299,7 @@ storm:{t:'סערה פגעה בגג היציע',d:c=>'צריך לתקן לפני 
 viral:{t:'ילד ביציע הפך לוויראלי',d:c=>'סרטון של ילד בוכה מאושר אחרי שער שלכם צבר 40 מיליון צפיות.',o:[['להזמין אותו לעלות עם השחקנים',()=>'הקהל מתאהב',c=>{mo(c,7);c.base*=1.02;return'הוא החזיק לקפטן את היד כל הדרך.'}],['למכור חולצה עם התמונה שלו',()=>'כסף, וסיכון',c=>{pay(c,-.06);mo(c,-3);return'נמכר מצוין. ההורים פחות אהבו.'}]]}};
 const fic=c=>[...c.P].filter(p=>!p.real).sort((a,b)=>b.o-a.o)[0]; // דילמות מביכות נופלות רק על שחקנים בדויים
 const top1=c=>[...c.P].sort((a,b)=>b.o-a.o)[0];
-function mkEv(c){c.evs=c.evs||[];const l=Object.keys(EV).filter(k=>!c.evs.includes(k)&&(!EV[k].ok||EV[k].ok(c)));if(!l.length)return;const k=pick(l);c.evs.push(k);if(c.evs.length>9)c.evs.shift();add(c,'ev',{k,d:EV[k].d(c)},3)}
+// בחירת האירוע והתצוגה שלו: events.js
 
 /* ---------- תיבת ההחלטות ---------- */
 const P=(c,id)=>c.P.find(p=>p.id===id);
@@ -308,7 +308,7 @@ const maxLoan=c=>Math.max(0,revOf(c)*.7-c.debt);
 function view(i){const c=club(i.c),d=i.d,g=c.mgr?c.mgr.n:'המאמן הזמני';let k;
  if(i.t.startsWith('spo')){return{t:'ספונסר: '+SPN[d.k],d:'שלוש הצעות על השולחן. הסכומים לשנה.',o:d.o.map(o=>[o.n,`${fm(o.v)}, ${o.y===1?'שנה אחת':o.y+' שנים'}${o.wb?`, ועוד ${fm(o.wb)} על כל ניצחון בליגה`:''}${o.bad?', הקהל לא יאהב':''}`,()=>{c.spo[d.k]={n:o.n,v:o.v,y:o.y,wb:o.wb};if(o.bad)mo(c,-8);if(d.k==='name'){mo(c,-3);c.st=o.n+' ארנה'}return`נחתם הסכם עם ${o.n}.`}])}}
  switch(i.t){
- case'ev':k=EV[d.k];return{t:k.t,d:d.d,o:k.o.map(o=>[o[0],o[1](c),()=>o[2](c)])};
+ case'ev':return evView(i,c);
  case'yth':case'life':return lview(i,c);
  case'co':return cview(i,c);
  case'ask':return askView(i,c);
