@@ -20,10 +20,10 @@ function outlook(c){const left=Math.max(0,YR-S.week),t=S.T[c.id],n=inLg(t.c,t.t)
  const flow=(f.net-f.inc.gate)*left/YR+gateOf(c)*home,pr=left?tv[t.t-1]*.1*(n-pos)/n:0,due=[];
  for(const k of megRun(c)){const x=c.meg[k];for(let p=x.p;p<3;p++){const w=S.week+Math.max(1,Math.ceil(x.tot*p/3)-(x.tot-x.w)+1);if(w<=YR)due.push({n:megN(c,k),w,v:x.v/3})}}due.sort((a,b)=>a.w-b.w);
  let paid=0,short=null;for(const d of due){paid+=d.v;const at=c.cash+(left?flow*(d.w-S.week)/left:0)-paid;if(at<0&&!short)short={w:d.w,v:-at,n:d.n}}
- const debt=left?c.debt*.1:0,end=c.cash+flow+pr-paid-debt;
+ const debt=left?c.debt*.1:0,tax=left?taxOf(c,c.cash+flow+pr-paid-debt):0,end=c.cash+flow+pr-paid-debt-tax;
  if(left){const C=S.cup[t.c];if(t.t===1)may.push(['אליפות',tv[0]*.25+tv[0]*.1*(pos-1)/n]);else may.push(['עלייה לליגה הבאה',tv[t.t-2]*.15]);
   if(C&&C.win==null&&C.p.flat().includes(c.id)){let v=0;for(let r=C.r;r<CUPP.length;r++)v+=cupP(t.c,r);may.push(['זכייה בגביע המדינה',v+cupWin(t.c)])}
   for(const k of[1,2]){const E=S.eu&&S.eu[k];if(!E||E.win!=null)continue;const z=euPrize[k];if(!E.p&&S.week<20&&E.G.some(g=>g.includes(c.id))){let g=0;for(let w=S.week+1;w<20+1;w++)g+=weekMatches(w).filter(m=>m.c==='E'+k&&!m.ko&&(m.h===c.id||m.a===c.id)).length;if(g)may.push([`${EUN[k]}, כל ניצחון בשלב הבתים (נשארו ${g})`,z.w]);may.push([`${EUN[k]}, מעבר שלב הבתים`,z.ko[0]]);may.push([`${EUN[k]}, מכאן ועד הזכייה`,g*z.w+z.ko.reduce((a,b)=>a+b,0)+euWin[k]])}
    else if(E.p&&E.p.flat().includes(c.id)){const nx=z.ko[E.r+1];if(nx)may.push([`${EUN[k]}, העפלה לשלב הבא`,nx]);may.push([`${EUN[k]}, מכאן ועד הזכייה`,z.ko.slice(E.r+1).reduce((a,b)=>a+b,0)+euWin[k]])}}}
  if(S.week<=22){const q=spareSale(c);if(q.n)may.push([q.n===1?'מכירת שחקן שהמאמן לא צריך, בחלון ההעברות':`מכירת ${q.n} שחקנים שהמאמן לא צריך, בחלון ההעברות`,q.v])}
- return{left,flow,pr,pos,due,paid,debt,end,short,may}}
+ return{tax,left,flow,pr,pos,due,paid,debt,end,short,may}}

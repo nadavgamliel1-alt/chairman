@@ -53,7 +53,7 @@ function ceoTry(c,i,v){const K=S,j=JSON.stringify(S),lim=revOf(c)*CEL2[c.ceo.lim
  try{for(let n=0;n<v.o.length;n++){S=JSON.parse(j);const q=club(c.id),it=S.inbox.find(x=>x.id===i.id),r=view(it).o[n][2]();if(r&&typeof r==='object'){big=1;break}const q2=club(c.id);if(!q2){big=1;break}const b=snap(q2),d=b.cash-a.cash;if(b.own!==a.own||b.mg!==a.mg||b.n!==a.n||b.wn<a.wn||b.wc!==a.wc||Math.abs(b.W-a.W)>1e-9||b.pr!==a.pr||b.dem!==a.dem||Math.abs(b.bw-a.bw)>1e-9||Math.abs(d)>lim){big=1;break}
   o.push(d/Math.max(.001,sz(c))*55*W[0]+(b.mood-a.mood)*W[1]+((b.rel-a.rel)*.45+(b.m-a.m)*.6)*W[2]+(b.f-a.f)*.7+(b.base/a.base-1)*120+gs()*(100-c.ceo.q)*.06)}}catch(e){big=1}finally{S=K;seenN.length=0;seenN.push(...seen)}
  return big||!o.length?-1:o.indexOf(Math.max(...o))}
-function ceoPick(c,i){const k=ceoK(c,i),v=view(i),lim=revOf(c)*CEL2[c.ceo.lim];if(!k||!c.ceo.on[k]||!v.o.length||v.hot&&k!=='con')return-1;
+function ceoPick(c,i){if(i.t==='ev'&&EV[i.d.k]&&EV[i.d.k].own)return-1;const k=ceoK(c,i),v=view(i),lim=revOf(c)*CEL2[c.ceo.lim];if(!k||!c.ceo.on[k]||!v.o.length||v.hot&&k!=='con')return-1;
  if(k==='spo'){const l=i.d.o.map((o,n)=>[o.v+(o.wb||0)*12-(o.bad?1e9:0),n]).sort((a,b)=>b[0]-a[0]);return l[0][1]}
  if(k==='con'){const room=roomW(c);if(i.t==='ask'){const p=P(c,i.d.p);return p&&v.o.length>1&&Math.max(p.w,wageOf(p.o,S.T[c.id]))*1.12-p.w<=room?0:-1}const l=conL(c).filter(p=>opin(c,p)!=='לא צריך אותו');return conL(c).length&&l.reduce((s,p)=>s+renewW(c,p)-p.w,0)<=room?1:-1}
  if(k==='yth')return v.o.length>2&&boyCost(c)*.6<=lim&&boyCost(c)*.6<=c.cash?1:-1;

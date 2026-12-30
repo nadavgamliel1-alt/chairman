@@ -51,7 +51,7 @@ const loanFee=m=>valOf(m)*.1;
 function loanIn(c,id){const m=mk(c,id),v=m?loanFee(m):0,e=noBuy(c,m,v);if(e)return{ok:0,m:e};if(m.o-c.rep>9)return{ok:0,m:'הוא מעדיף השאלה למועדון חזק יותר.'};const{from,fee,tries,ct,ln,nx,...p}=m;if(p.real)S.RP=S.RP.filter(x=>x.n!==p.n);c.P.push({...p,y:1,m:72,loan:from??-1});c.mk=c.mk.filter(x=>x!==m);led(c,'tout',-v);c.bud.tr-=v;dropReq(c,id,6);news(`${p.n} הושאל ל${TN(c.id)} עד הקיץ.`,'good',c.id);return{ok:1,m:`${p.n} אצלך עד הקיץ.`}}
 function dropReq(c,id,v){S.inbox=S.inbox.filter(i=>{if(i.t==='req'&&i.c===c.id&&i.d.l.includes(id)){if(v)rl(c,v);return false}return true})}
 function loanOut(c,p){if(!winOpen())return'חלון ההעברות סגור.';const L=S.T.filter(t=>!club(t.id)&&Math.abs(t.r-p.o)<4);const t=pick(L.length?L:S.T.filter(t=>!club(t.id)));c.P=c.P.filter(x=>x!==p);c.lo.push({...p,at:t.id});fill(c);news(`${p.n} הושאל ל${t.n} עד הקיץ.`,'',c.id);return`${p.n} יצא להשאלה ב${t.n}.`}
-function loansBack(c){c.P=c.P.filter(p=>{if(p.loan==null)return true;const x={...p};delete x.loan;if(p.loan>=0&&!club(p.loan))toWorld(x,p.loan);else toWorld(x);return false});for(const p of c.lo){delete p.at;if(p.age<=23)p.o=Math.min(p.p,p.o+ri(0,2));p.m=65;c.P.push(p)}c.lo=[]}
+function loansBack(c){c.P=c.P.filter(p=>{if(p.loan==null)return true;const x={...p};if(lendBack(c,p))return false;delete x.loan;if(p.loan>=0&&!club(p.loan))toWorld(x,p.loan);else toWorld(x);return false});for(const p of c.lo){delete p.at;if(p.sb)delete p.sb;else if(p.age<=23)p.o=Math.min(p.p,p.o+ri(0,2));p.m=65;c.P.push(p)}c.lo=[]}
 const contested=(c,m)=>m.ct??(m.ct=m.o>=c.rep+3||(m.real?R()<.6:R()<.22));
 
 /* הצעה אחת: קובעים תקרה, ומשלמים רק קצת מעל המתחרה השני. מי שהפסיד מקבל הזדמנות אחת להשוות, ביוקר. */
