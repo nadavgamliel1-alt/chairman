@@ -4,7 +4,7 @@ const dif=()=>DIF[S.dif??1];
 function extraInit(){S.dif=S.dif??1;S.car=S.car||{p:null,d:{}};S.quo=S.quo||[];S.tone=S.tone||{calm:0,bold:0,joke:0,fire:0};S.leg=Math.round(S.leg||0);S.cer=S.cer||[]}
 
 /* ---------- מעמד ומסלולים ---------- */
-const RANK=[[0,'פנים חדשות'],[6,'שם מוכר'],[16,'כוח בליגה'],[32,'מעצב הדור'],[52,'אגדה']];
+const RANK=[[0,'פנים חדשות'],[6,'שם מוכר'],[16,'כוח בליגה'],[32,'מעצב הדור'],[52,'אגדה'],[90,'מלך הכדורגל'],[140,'שם שלא יישכח']];
 const rank=()=>RANK.findLastIndex(r=>(S.leg||0)>=r[0]);
 const isTop=t=>Object.values(COUNTRY).some(c=>t.n==='אליפות '+c.L[0]),homeXI=c=>xi(c).filter(p=>p&&p.home).length,some=f=>S.my.some(f);
 const total=()=>S.W+S.my.reduce((s,c)=>s+clubVal(c)*c.own/100,0);

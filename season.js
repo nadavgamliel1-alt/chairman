@@ -40,7 +40,7 @@ function sumUp(c,r){const T=c.trk||[],l=c.res,tr=(r.aw&&r.aw.tr)||[],lg=l.filter
  return{h:pick(HEAD[h]()),hk:h,win:l.filter(x=>x.won).length,dr:l.filter(x=>!x.won&&!x.lost).length,los:l.filter(x=>x.lost).length,gf:l.reduce((s,x)=>s+x.f,0),ga:l.reduce((s,x)=>s+x.a,0),att:attAvg(c),...moments(c,r),...dealSum(c),pl:q&&[q.n,q.o,q.ap,q.g,q.pos,q.no||0],m0:T[0]?T[0][3]:null,m1:Math.round(c.mood),fan:pick(FANQ[moodK(c.mood)]),c0:T[0]?T[0][2]:null,v0:c.start,ps:T.filter(a=>a[4]).map(a=>a[4])}}
 
 /* ---------- מוניטין: הישגים מעלים את שווי המועדון, והם נשחקים לאט ---------- */
-function brandYear(c,r){const tr=(r.aw&&r.aw.tr)||[],eu=tr.filter(t=>Object.values(EUN).includes(t)).length,lg=r.pos===1&&r.t0===1?1:0,cup=Math.max(0,tr.length-eu-lg);c.br=clamp((c.br||0)*.8+lg*.09+eu*.12+cup*.03+(r.up?.07:0)+(r.dn?-.12:0)+(r.met?.02:-.03),-.2,.45)}
+function brandYear(c,r){const tr=(r.aw&&r.aw.tr)||[],eu=tr.filter(t=>Object.values(EUN).includes(t)).length,lg=r.pos===1&&r.t0===1?1:0,cup=Math.max(0,tr.length-eu-lg);c.br=clamp((c.br||0)*.8+lg*.09+eu*.12+cup*.03+(r.up?.07:0)+(r.dn?-.12:0)+(r.wom&&r.wom.pos===1&&r.wom.t===1?.02:0)+(r.met?.02:-.03),-.2,.45)}
 /* שמירה ישנה: המוניטין מחושב מההיסטוריה של המועדון */
 function brandInit(c){if(c.br!=null)return;c.br=0;for(const h of c.hist||[]){const eu=S.tro.filter(t=>t.s===h.s&&t.t===TN(c.id)&&Object.values(EUN).includes(t.n)).length;c.br=clamp(c.br*.8+(h.t===1&&h.pos===1?.09:0)+eu*.12+(h.up?.07:0)-(h.dn?.12:0),-.2,.45)}}
 const VPN={sq:['הסגל','השחקנים'],rev:['ההכנסות','כרטיסים, שידורים, ספונסרים'],br:['המוניטין','תארים והישגים'],as:['אצטדיון ומתקנים','מה שבנית'],cash:['קופה פחות חוב','הכסף עצמו']};

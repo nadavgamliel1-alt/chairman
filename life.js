@@ -26,7 +26,7 @@ function lifeMatch(c,op,won,lost,f,a,att,ev){const r=c.rec,x={o:TN(op),f,a,s:S.s
 const CITY={park:{n:'חניון',d:'כל אוהד שני מגיע ברכב',c:.7,v:.1,w:6},zone:{n:'רחבת אוהדים ומסעדות',d:'הקהל מגיע מוקדם ומוציא יותר. משפר את האהדה',c:1.2,v:.16,w:8},show:{n:'אולם מופעים',d:'הופעות בקיץ מכניסות יפה, אבל הדשא סובל',c:2,v:.34,w:12},hotel:{n:'מלון',d:'חדרים עם נוף למגרש',c:4.5,v:.58,w:20},mall:{n:'קניון',d:'הפרויקט הגדול של העיר',c:9,v:1.15,w:28}};
 const cityCost=(c,k)=>{const l=(c.city[k]||{l:0}).l;return Math.max(.03,pz(c)*CITY[k].c)*(1+l*.5)*(S.own.bg==='land'?.75:1)};
 const cityInc=c=>Object.values(c.city||{}).reduce((s,x)=>s+x.v,0);
-function buildCity(c,k){if(c.build.some(b=>b.k==='ct:'+k))return'כבר בונים את זה.';if((c.city[k]||{l:0}).l>=3)return'הגעת לרמה המרבית.';const v=cityCost(c,k);if(v>c.cash)return'אין מספיק מזומן בקופה.';led(c,'build',-v);const w=CITY[k].w;c.build.push({k:'ct:'+k,w,tot:w,v:Math.max(.03,pz(c)*CITY[k].c)*CITY[k].v/CITY[k].c*(1+((c.city[k]||{l:0}).l)*.45)});onBuild(c);return'העבודות התחילו.'}
+function buildCity(c,k){if(c.build.some(b=>b.k==='ct:'+k||b.k==='cu:'+k))return'כבר בונים את זה.';if((c.city[k]||{l:0}).l>=3)return'הגעת לרמה המרבית.';const v=cityCost(c,k);if(v>c.cash)return'אין מספיק מזומן בקופה.';led(c,'build',-v);const w=CITY[k].w;c.build.push({k:'ct:'+k,w,tot:w,v:Math.max(.03,pz(c)*CITY[k].c)*CITY[k].v/CITY[k].c*(1+((c.city[k]||{l:0}).l)*.45)});onBuild(c);return'העבודות התחילו.'}
 function cityDone(c,b){const k=b.k.slice(3),x=c.city[k]||(c.city[k]={l:0,v:0});x.l++;x.v+=b.v;if(k==='zone')mo(c,5);news(`${CITY[k].n} נפתח ליד אצטדיון ${c.st}. יכניס ${fm(x.v)} בשנה.`,'good',c.id)}
 function onBuild(c){const p=promOpen(c,'build');if(p)promEnd(c,p,1)}
 

@@ -5,7 +5,7 @@ gambler:{n:'המהמר',d:'מציע סכומים מטורפים ואוהב הת�
 peacock:{n:'השחצן',d:'חי בשביל הכותרות. יעקוץ אותך בכל ראיון.',mx:[1.05,1.45],r0:-10},
 shark:{n:'הכריש',d:'מדבר עם השחקנים שלך מאחורי הגב.',mx:[1.1,1.42],r0:-10},
 gent:{n:"הג'נטלמן",d:'הוגן, זוכר טובות ומחזיר אותן.',mx:[.95,1.25],r0:15}};
-function riv(id){S.riv=S.riv||{};if(!S.riv[id]){const t=pick(Object.keys(RTY));S.riv[id]={n:mkName(S.T[id].c),t,rel:RTY[t].r0,mem:[],h:[0,0,0],f:ri(1,99999)}}return S.riv[id]}
+function riv(id){S.riv=S.riv||{};if(!S.riv[id]){const t=pick(Object.keys(RTY));S.riv[id]={n:S.wn&&S.wn[id]||mkName(S.T[id].c),t,rel:RTY[t].r0,mem:[],h:[0,0,0],f:ri(1,99999)}}return S.riv[id]}
 const relK=id=>{const r=id!=null&&S.riv&&S.riv[id];return r?1-r.rel/400+(r.t==='miser'?.05:0):1};
 const feeOf=m=>m.fee*relK(m.from)*dif().f;
 const rr=(id,v,mem)=>{const r=riv(id);r.rel=clamp(r.rel+v,-100,100);if(mem){r.mem.unshift({s:S.season,w:S.week,m:mem});r.mem.length=Math.min(5,r.mem.length)}};
