@@ -38,3 +38,13 @@ awful:['"הצעיף במגירה. המגירה נעולה."','"אם הוא לא 
 const moodK=m=>m>=82?'top':m>=62?'good':m>=42?'mid':m>=24?'bad':'awful';
 function sumUp(c,r){const T=c.trk||[],l=c.res,tr=(r.aw&&r.aw.tr)||[],lg=l.filter(x=>x.c==='L'),h=tr.some(t=>Object.values(EUN).includes(t))?'eur':tr.length>1?'dbl':r.pos===1&&r.t0===1?'champ':r.up?'up':r.dn?'dn':tr.length?'cup':r.pos===2?'near':r.met?'met':r.pos>r.n*.72?'low':'miss',q=[...c.P].sort((a,b)=>b.o+b.g*1.3+b.ap*.25-a.o-a.g*1.3-a.ap*.25)[0];
  return{h:pick(HEAD[h]()),hk:h,win:l.filter(x=>x.won).length,dr:l.filter(x=>!x.won&&!x.lost).length,los:l.filter(x=>x.lost).length,gf:l.reduce((s,x)=>s+x.f,0),ga:l.reduce((s,x)=>s+x.a,0),att:attAvg(c),...moments(c,r),...dealSum(c),pl:q&&[q.n,q.o,q.ap,q.g,q.pos,q.no||0],m0:T[0]?T[0][3]:null,m1:Math.round(c.mood),fan:pick(FANQ[moodK(c.mood)]),c0:T[0]?T[0][2]:null,v0:c.start,ps:T.filter(a=>a[4]).map(a=>a[4])}}
+
+/* ---------- מוניטין: הישגים מעלים את שווי המועדון, והם נשחקים לאט ---------- */
+function brandYear(c,r){const tr=(r.aw&&r.aw.tr)||[],eu=tr.filter(t=>Object.values(EUN).includes(t)).length,lg=r.pos===1&&r.t0===1?1:0,cup=Math.max(0,tr.length-eu-lg);c.br=clamp((c.br||0)*.8+lg*.09+eu*.12+cup*.03+(r.up?.07:0)+(r.dn?-.12:0)+(r.met?.02:-.03),-.2,.45)}
+/* שמירה ישנה: המוניטין מחושב מההיסטוריה של המועדון */
+function brandInit(c){if(c.br!=null)return;c.br=0;for(const h of c.hist||[]){const eu=S.tro.filter(t=>t.s===h.s&&t.t===TN(c.id)&&Object.values(EUN).includes(t.n)).length;c.br=clamp(c.br*.8+(h.t===1&&h.pos===1?.09:0)+eu*.12+(h.up?.07:0)-(h.dn?.12:0),-.2,.45)}}
+const VPN={sq:['הסגל','השחקנים'],rev:['ההכנסות','כרטיסים, שידורים, ספונסרים'],br:['המוניטין','תארים והישגים'],as:['אצטדיון ומתקנים','מה שבנית'],cash:['קופה פחות חוב','הכסף עצמו']};
+/* מה הזיז את השווי: הסיבה הגדולה ביותר לכיוון שבו הוא זז, והגדולה לכיוון ההפוך */
+const VUP={sq:'השחקנים שווים יותר',rev:'ההכנסות גדלו',br:'ההישגים בנו לך שם',as:'בנית והשקעת',cash:'נכנס כסף לקופה'},VDN={sq:'הסגל שווה פחות, בגלל גיל, חוזים שמתקצרים או עזיבות',rev:'ההכנסות הצפויות ירדו',br:'השם של המועדון נשחק',as:'המתקנים איבדו ערך',cash:'הקופה הצטמקה או שהחוב גדל'};
+function valWhy(a,b){const d=Object.keys(VPN).map(k=>[k,b[k]-a[k]]),t=d.reduce((s,x)=>s+x[1],0),tot=Object.values(a).reduce((x,y)=>x+y,0),up=[...d].sort((x,y)=>y[1]-x[1])[0],dn=[...d].sort((x,y)=>x[1]-y[1])[0],m=Math.max(.01,Math.abs(tot)*.015);
+ if(Math.abs(t)<m)return'השווי כמעט לא השתנה.';const[f,g]=t>0?[VUP[up[0]],dn[1]<-m?VDN[dn[0]]:'']:[VDN[dn[0]],up[1]>m?VUP[up[0]]:''];return`השווי ${t>0?'עלה':'ירד'} ב-${fm(Math.abs(t))}, בעיקר כי ${f}.${g?` מצד שני, ${g}.`:''}`}

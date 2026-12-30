@@ -201,3 +201,5 @@ textarea{width:100%;font:16px/1.4 ui-monospace,monospace;padding:12px;border-rad
 .fanq{font:700 27px/1.12 var(--d);margin:0;max-width:none}
 .shr{display:block;width:100%;height:auto;border-radius:16px;background:var(--well);aspect-ratio:4/5}
 .sea .b{width:100%;margin-top:10px}
+.con{padding:12px;border-radius:16px;background:var(--tint);margin-bottom:12px;display:grid;gap:8px}.cb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.cb .b{padding:5px 4px;line-height:1.2}.cb small{display:block;font-weight:600}.con small{font-size:13px}
+input[type=file]{width:100%;min-height:48px;padding:10px;font-size:16px;border-radius:12px;background:var(--well)}
