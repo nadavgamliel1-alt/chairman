@@ -21,13 +21,13 @@ function dealAsk(d){const k=d.a.k,o={w:1,y:d.yp,b:k==='cash'?2:k==='wage'||k==='
 /* fee: מה שסוכם עם המועדון המוכר. x: התחייבויות מהמכרז */
 function dealNew(c,p,fee,k,x={}){const a=agentOf(p),w0=k==='ext'?Math.max(p.w,wageOf(p.o,S.T[c.id])*domW(c)):p.w*domW(c),yp=p.age>=30?5:p.age<=23?3:4,key=opin(c,p),A=AGT[a.k];
  const d=S.deal={c:c.id,p:p.id,n:p.n,k,fee,a,w0,yp,pat:A.p,mx:A.p,rd:0,sat:0,...x,log:[]};
- d.need=100+A.x+rf(-3,4)-agRel(a.id)*.07-nego()*25+(dif().f-1)*25+(key==='לא צריך אותו'&&k!=='ext'?5:0)+(k==='ext'?(60-p.m)*.12:0);
+ d.nj=rf(-8,9);d.lo=-8;d.need=100+A.x+d.nj-agRel(a.id)*.07-nego()*25+(dif().f-1)*25+(key==='לא צריך אותו'&&k!=='ext'?5:0)+(k==='ext'?(60-p.m)*.12:0);
  d.o={w:d.wg?1.25:1,y:yp,b:0,c:0,r:0};d.ask=dealAsk(d);
  d.log.push(k==='ext'?`${a.n} ביקש${a.g==='f'?'ה':''} לדבר על העתיד של ${p.n}.`:`המועדונים סיכמו. עכשיו נשאר לשכנע את ${p.n}, ו${a.n} כבר על הקו.`);return d}
 const dealOver=(m,ok)=>{S.deal=null;S.dn=(S.dn||0)+1;gf('deal');return{end:1,ok,m}};
-function dealGo(all){const d=S.deal,c=club(d.c),p=dealP(d),A=AGT[d.a.k];if(!p)return dealOver('השחקן כבר לא זמין.');const o=all?d.ask:d.o;
+function dealGo(all){const d=S.deal,c=club(d.c),p=dealP(d),A=AGT[d.a.k];if(!p)return dealOver('השחקן כבר לא זמין.');const o=all?(all.w?all:d.ask):d.o,full=all&&!all.w;
  if(d.k!=='ext'){const e=noBuy(c,p,d.fee);if(e)return dealOver(e)}
- if(d.fee*(d.com?1.1:1)+dealBon(d,o)>c.cash)return'אין מספיק מזומן בקופה למענק הזה.';d.rd++;const gap=d.need-dealVal(d,o);if(gap<=0||all)return dealSign(d,c,p,o);
+ if(d.fee*(d.com?1.1:1)+dealBon(d,o)>c.cash)return'אין מספיק מזומן בקופה למענק הזה.';d.rd++;const gap=d.need-dealVal(d,o);if(gap<=0||full){const r=dealSign(d,c,p,o);if(o.jo&&r.ok){const q=c.P.find(x=>x.id===d.p);if(q)q.m=clamp(q.m+8,0,100)}return r}d.lo=Math.max(d.lo??-8,Math.min(8.8,(d.nj||0)-gap));
  d.sat=clamp(Math.round(100-gap*4),6,96);if(gap>16){d.pat-=2;d.log.unshift(A.bad)}else{d.pat--;if(gap<=6)d.need-=1.5;d.log.unshift(gap<=4?`"אנחנו ממש קרובים. עוד מאמץ קטן."`:A.h)}
  if(d.pat<=0){agRel(d.a.id,-6);p.nx=now2()+5;if(d.k==='ext')p.m=clamp(p.m-10,5,100);return dealOver(`${d.a.n} ${d.a.g==='f'?'קמה והלכה':'קם והלך'}. העסקה עם ${p.n} לא נסגרה.`)}return''}
 function dealSign(d,c,p,o){const bon=dealBon(d,o),cl=dealCl(p,o);agRel(d.a.id,7);let q=p;
@@ -39,6 +39,10 @@ function dealMove(k){const d=S.deal,c=club(d.c);if(d['u_'+k])return'';d['u_'+k]=
  if(k==='cof'){led(c,'misc',-sz(c)*.002);d.need-=3;agRel(d.a.id,5);d.log.unshift(`הזמנת את ${d.a.n} לקפה. דיברתם על הכול חוץ מכדורגל, והאווירה השתפרה.`)}
  else if(R()<.62){d.need-=5;d.log.unshift(`דיברת ישירות עם ${d.n} וסיפרת לאן המועדון הולך. "אני רוצה להיות חלק מזה."`)}else{d.need+=2;d.log.unshift(`דיברת ישירות עם ${d.n}. ${d.a.n} ${d.a.g==='f'?'שמעה על זה וכעסה':'שמע על זה וכעס'}.`)}return''}
 function dealOut(){const d=S.deal,p=dealP(d);if(p)p.nx=now2()+1;agRel(d.a.id,-2);return dealOver(`קמת מהשולחן. ${d.a.n} עדיין מחזיק${d.a.g==='f'?'ה':''} את הטלפון.`)}
+/* שלוש הצעות מוכנות. nj הוא מה שהסוכן לא מגלה (בין 8- ל-9), ו-lo הוא מה שכבר למדנו מסירובים. מכאן הסיכוי האמיתי */
+const dealP1=(d,o)=>{const lo=d.lo??-8;return clamp((dealVal(d,o)-(d.need-(d.nj||0))-lo)/(9-lo),0,1)};
+function dealTri(d){const k=d.a.k,lo=d.lo??-8,T={y:d.yp,b:k==='cash'?1:0,c:k==='exit'?1:0,r:k==='play'||k==='dad'?1:0},mk=(n,q,up,jo)=>{const o={...T,w:0,jo};o.w=Math.max(d.wg?1.25:.6,Math.ceil(d.need-(d.nj||0)+lo+(9-lo)*q+up-dealVal(d,o)+1e-6)/100);return{n,o,p:dealP1(d,o)}};
+ return[mk('חסכונית',.3,0,0),mk('הוגנת',.7,0,0),mk('נדיבה',1,3,1)].filter((x,i,l)=>!i||x.o.w>l[i-1].o.w)}
 /* כמה התנאי הזה חשוב לסוכן, לרמז במסך */
 const dealHot=(d,k)=>AGT[d.a.k][k]>=1.5;
 
