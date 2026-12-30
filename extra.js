@@ -1,7 +1,7 @@
 // מסיבות עיתונאים, מסלולי קריירה, טקס סוף עונה ורמת קושי. בלי נגיעה במסך.
 const DIF=[{n:'רגוע',d:'הקבוצה שלך חזקה יותר, שחקנים זולים יותר והקהל סלחן.',k:1.07,f:.88,m:.7},{n:'רגיל',d:'המשחק כמו שהוא.',k:1,f:1,m:1},{n:'קשוח',d:'היריבים חדים יותר, כולם מבקשים מחיר מופקע והקהל לא סולח.',k:.94,f:1.18,m:1.35}];
 const dif=()=>DIF[S.dif??1];
-function extraInit(){S.dif=S.dif??1;S.car=S.car||{p:null,d:{}};S.quo=S.quo||[];S.tone=S.tone||{calm:0,bold:0,joke:0,fire:0};S.leg=S.leg||0;S.cer=S.cer||[]}
+function extraInit(){S.dif=S.dif??1;S.car=S.car||{p:null,d:{}};S.quo=S.quo||[];S.tone=S.tone||{calm:0,bold:0,joke:0,fire:0};S.leg=Math.round(S.leg||0);S.cer=S.cer||[]}
 
 /* ---------- מעמד ומסלולים ---------- */
 const RANK=[[0,'פנים חדשות'],[6,'שם מוכר'],[16,'כוח בליגה'],[32,'מעצב הדור'],[52,'אגדה']];

@@ -24,7 +24,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap
 .b:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #fff3,0 0 0 #000}
 .b.o,.b.w2{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line),0 2px 0 var(--line)}.b.o:active{box-shadow:inset 0 0 0 1.5px var(--line)}
 .b.s{min-height:44px;padding:4px 16px;font-size:15px;border-radius:10px}.b:disabled{opacity:.42;cursor:not-allowed}
-@media(hover:hover){.b:hover:not(:disabled){transform:translateY(-1px)}.opt button:hover:not(:disabled),.pr:is(button):hover,.bg button:hover{transform:translateY(-1px)}}
+@media(hover:hover){.b:hover:not(:disabled){transform:translateY(-1px)}.opt button:hover:not(:disabled),.pr:is(button):hover,.bg>button:hover{transform:translateY(-1px)}}
 .lk{background:none;border:0;padding:6px 0;min-height:44px;text-align:start;display:inline-flex;gap:10px;align-items:center;font-weight:inherit}.lk:hover{text-decoration:underline}
 
 /* כותרת וניווט */
@@ -77,7 +77,7 @@ nav em{font:800 13px/19px Assistant,sans-serif;min-width:20px;border-radius:10px
 .opt button:hover,.opt button.on{background:var(--tint2)}.opt button:active{transform:scale(.985)}.opt button:disabled{opacity:.5;cursor:not-allowed}.opt small{font-weight:600;font-size:14px;color:var(--mute)}
 .lux{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}.lux .th{margin:-14px 0 -10px}
 .bg{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
-.bg button{background:var(--card);border:0;box-shadow:var(--sh);border-radius:20px;padding:18px;text-align:start;display:flex;flex-direction:column;gap:5px;transition:transform .12s}.bg button.on{background:linear-gradient(160deg,var(--tint2),var(--card));box-shadow:inset 0 0 0 3px var(--cx),var(--sh)}.bg b{font:700 29px/1 var(--d)}.bg .face{margin-bottom:6px}
+.bg>button{background:var(--card);border:0;box-shadow:var(--sh);border-radius:20px;padding:18px;text-align:start;display:flex;flex-direction:column;gap:5px;transition:transform .12s}.bg>button.on{background:linear-gradient(160deg,var(--tint2),var(--card));box-shadow:inset 0 0 0 3px var(--cx),var(--sh)}.bg b{font:700 29px/1 var(--d)}.bg .face{margin-bottom:6px}
 
 /* שחקנים */
 .prs{display:grid;gap:7px}.gh{margin:20px 0 8px;font-size:26px}
