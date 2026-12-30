@@ -190,3 +190,14 @@ nav button{flex:1;flex-direction:column;gap:1px;justify-content:center;min-heigh
 textarea{width:100%;font:16px/1.4 ui-monospace,monospace;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;word-break:break-all}
 
 .auc.au1{margin-bottom:16px;gap:2px}.au1 .au{grid-template-columns:52px minmax(0,1fr) auto;padding:5px 0}.au1 .au>:nth-child(3){grid-column:3;margin:0}
+/* סיכום עונה */
+.box.sea{padding:0;width:min(640px,100%)}
+.pst{background:radial-gradient(120% 90% at 50% 0,color-mix(in oklab,var(--c) 82%,#fff),var(--c) 45%,color-mix(in oklab,var(--c) 62%,#08090d));color:var(--on);text-align:center;padding:26px 18px 20px}
+.pst h2{font-size:clamp(50px,15vw,84px);line-height:.86;margin:12px 0 8px}.pst p{margin:0 auto;font-weight:600}
+.pst .f3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}.f3 b{display:block;font:700 40px/1 var(--d)}.f3 span{font-size:14px;font-weight:600}
+.sea .in>section{margin-bottom:24px}.sea h3{margin-bottom:10px}
+.smo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--tint);margin-bottom:10px}.smo b{font-size:18px}.smo p{margin:2px 0 0}
+.smo .sc2{font:700 44px/1 var(--d);direction:ltr;unicode-bidi:isolate}.smo small{font-size:13px;font-weight:700}
+.fanq{font:700 27px/1.12 var(--d);margin:0;max-width:none}
+.shr{display:block;width:100%;height:auto;border-radius:16px;background:var(--well);aspect-ratio:4/5}
+.sea .b{width:100%;margin-top:10px}

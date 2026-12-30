@@ -25,9 +25,9 @@ kid:{n:'הילד מאחורי הגדר',ok:c=>c.yth.length<12,i:c=>({n:mkName(S.
 function arcKid(c,d,x){const r=S.T[c.id].r,y=mkBoy(c,15,{n:d.n,pos:pick('MFF'),p:Math.round(clamp(r+rf(9,17)+x,45,95))});y.o=Math.round(clamp(r-9,20,y.p-6));y.lock=1;c.yth.push(y);S.leg+=1;return[`${d.n} חתם באקדמיה. האפסנאי בכה ואמר שזה מהבצל.`,null]}
 const arcGet=(c,s)=>{const a=c.arc,A=a&&ARC[a.k];return A&&A.v(c,a.d)?A.s[s??a.st](c,a.d,a.d.p!=null?c.P.find(p=>p.id===a.d.p):null):null};
 function arcWeek(c){if(S.week>=YR)return;const a=c.arc;
- if(a){if(has(c,'arc'))return;if(!ARC[a.k].v(c,a.d)){c.arc=null;c.arw=abs();news(`הסיפור "${ARC[a.k].n}" נגמר מעצמו: מי שעמד במרכזו כבר לא כאן.`);return}if(abs()>=a.w)add(c,'arc',{k:a.k,st:a.st},3);return}
+ if(a){if(has(c,'arc'))return;if(!ARC[a.k].v(c,a.d)){c.arc=null;c.arw=abs();news(`הסיפור "${ARC[a.k].n}" נגמר מעצמו: מי שעמד במרכזו כבר לא כאן.`,'',c.id);return}if(abs()>=a.w)add(c,'arc',{k:a.k,st:a.st},3);return}
  if(S.week<3||S.week>30||abs()-(c.arw??-99)<6||R()>.17)return;c.ars=c.ars||[];let l=Object.keys(ARC).filter(k=>ARC[k].ok(c)),f=l.filter(k=>!c.ars.includes(k));if(!f.length){f=l.filter(k=>k!==c.ars.at(-1));c.ars=c.ars.slice(-1)}if(!f.length)return;const k=pick(f);c.ars.push(k);c.arc={k,st:0,w:abs(),d:ARC[k].i(c),log:[]};add(c,'arc',{k,st:0},3)}
-function arcDo(c,o){const a=c.arc,[m,nx,dl]=o[2]();if(!a)return m;a.log.push(m);if(nx==null){c.arc=null;c.arw=abs();news(`"${ARC[a.k].n}", סוף הסיפור: ${m}`)}else{a.st=nx;a.w=abs()+(dl||2)}return m}
+function arcDo(c,o){const a=c.arc,[m,nx,dl]=o[2]();if(!a)return m;a.log.push(m);if(nx==null){c.arc=null;c.arw=abs();news(`"${ARC[a.k].n}", סוף הסיפור: ${m}`,'',c.id)}else{a.st=nx;a.w=abs()+(dl||2)}return m}
 function arcView(i,c){const a=c.arc,v=a&&a.k===i.d.k&&a.st===i.d.st&&arcGet(c);if(!v)return{t:'הסיפור נגמר מעצמו',d:'מי שעמד במרכזו כבר לא כאן.',o:[['סגור','',()=>{if(a&&a.k===i.d.k)c.arc=null;return''}]]};return{...v,arc:[ARC[a.k].n,a.st+1,ARC[a.k].s.length,a.log.at(-1)],o:v.o.map(o=>[o[0],o[1],()=>arcDo(c,o)])}}
 function arcLapse(i,c){const v=arcView(i,c);v.o.at(-1)[2]()}
 

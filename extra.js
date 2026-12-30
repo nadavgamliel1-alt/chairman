@@ -51,7 +51,7 @@ function extraWeek(c){if(S.week>=YR)return;extraInit();const im=image();if(im===
 const pcN=i=>['','שאלה אחת','שתי שאלות','שלוש שאלות'][i.d.q.length]||'';
 function pcView(i,c){return{t:PCT[i.d.k],d:`${pcN(i)}, מיקרופונים ומצלמות. מה שתגיד יישאר איתך, ובסוף העונה יזכירו לך כל הבטחה.`,o:[['לעלות לבמה',pcN(i),()=>({pc:i.id})],['לשלוח את הדוברת','-'+eu(c,.006)+', בלי סיכון',()=>{pay(c,.006);return'הדוברת אמרה "אין תגובה" בתשע דרכים שונות.'}],['לבטל','הקהל לא יאהב',()=>{mo(c,-3);return'הכיסא הריק שלך פתח את המהדורה.'}]]}}
 const pcQ=(i,n)=>{const c=club(i.c),Q=PCQ[i.d.q[n]];return Q&&(!Q.ok||Q.ok(c))?{q:i.d.tx&&i.d.tx[n]||Q.q(c),a:Q.a(c)}:null};
-function pcEnd(i,ans){const c=club(i.c),h=[];i.d.q.map((_,n)=>pcQ(i,n)).forEach((Q,n)=>{const a=Q&&Q.a[ans[n]];if(!a)return;S.tone[a[1]]++;a[3]();h.push(a[2])});S.inbox=S.inbox.filter(x=>x!==i);if(h.length)news(`כותרת: ${h[0]}.`);checkAch();return h}
+function pcEnd(i,ans){const c=club(i.c),h=[];i.d.q.map((_,n)=>pcQ(i,n)).forEach((Q,n)=>{const a=Q&&Q.a[ans[n]];if(!a)return;S.tone[a[1]]++;a[3]();h.push(a[2])});S.inbox=S.inbox.filter(x=>x!==i);if(h.length)news(`כותרת: ${h[0]}.`,'',c.id);checkAch();return h}
 
 /* ---------- טקס סוף העונה ---------- */
 function awards(c,r){const l=[...c.P],sc=p=>p.o+p.g*1.3+p.ap*.25,by=f=>[...l].sort((a,b)=>f(b)-f(a))[0],best=by(sc),gl=by(p=>p.g),y=l.filter(p=>p.age<=21&&p.ap>4).sort((a,b)=>sc(b)-sc(a))[0],mx=[...c.res].sort((a,b)=>(b.f-b.a)-(a.f-a.a)||b.f-a.f)[0],tr=S.tro.filter(t=>t.s===S.season&&t.t===TN(c.id)).map(t=>t.n);

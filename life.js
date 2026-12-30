@@ -11,15 +11,15 @@ keep:{n:'לא למכור את הכוכב',d:c=>`${top1(c).n} נשאר עד סו�
 derby:{n:'לנצח את היריב הגדול',d:c=>`לפחות ניצחון אחד על ${TN(nemOf(c))} העונה`,up:3,win:8,lose:9,set:c=>({v:nemOf(c)})},
 build:{n:'להשקיע באצטדיון',d:()=>'להתחיל הרחבה או מתקן חדש העונה',up:3,win:7,lose:12,set:()=>({})},
 rise:{n:'לעלות מדרגה תוך שנתיים',d:c=>S.T[c.id].t>1?'עלייה לליגה הבאה עד סוף העונה הבאה':'העפלה לאירופה עד סוף העונה הבאה',up:7,win:16,lose:24,yrs:1,set:()=>({})}};
-function promise(c,k){if(S.week>3)return'הבטחות נותנים לפני שבוע 4.';if(c.prom.filter(p=>!p.r).length>=2)return'שתי הבטחות פתוחות זה המקסימום.';if(c.prom.some(p=>p.k===k&&!p.r))return'כבר הבטחת את זה.';const p=PROM[k];c.prom.push({k,by:S.season+(p.yrs||0),t:p.n+': '+p.d(c),...p.set(c)});mo(c,p.up);news(`הבטחת לקהל של ${TN(c.id)}: ${p.n}.`);return'הקהל רשם את זה. עכשיו צריך לעמוד בזה.'}
-function promEnd(c,p,ok){if(p.r)return;p.r=ok?1:-1;p.s=S.season;const x=PROM[p.k];mo(c,ok?x.win:-x.lose);if(ok)S.kept=(S.kept||0)+1;news(ok?`עמדת בהבטחה: ${x.n}. הקהל זוכר לך את זה.`:`הפרת הבטחה: ${x.n}. שלטים נגדך כבר ביציע.`,ok?'good':'bad')}
+function promise(c,k){if(S.week>3)return'הבטחות נותנים לפני שבוע 4.';if(c.prom.filter(p=>!p.r).length>=2)return'שתי הבטחות פתוחות זה המקסימום.';if(c.prom.some(p=>p.k===k&&!p.r))return'כבר הבטחת את זה.';const p=PROM[k];c.prom.push({k,by:S.season+(p.yrs||0),t:p.n+': '+p.d(c),...p.set(c)});mo(c,p.up);news(`הבטחת לקהל של ${TN(c.id)}: ${p.n}.`,'',c.id);return'הקהל רשם את זה. עכשיו צריך לעמוד בזה.'}
+function promEnd(c,p,ok){if(p.r)return;p.r=ok?1:-1;p.s=S.season;const x=PROM[p.k];mo(c,ok?x.win:-x.lose);if(ok)S.kept=(S.kept||0)+1;news(ok?`עמדת בהבטחה: ${x.n}. הקהל זוכר לך את זה.`:`הפרת הבטחה: ${x.n}. שלטים נגדך כבר ביציע.`,ok?'good':'bad',c.id)}
 const promOpen=(c,k)=>c.prom.find(p=>p.k===k&&!p.r);
 
 /* ---------- יומן המועדון ---------- */
-function onSign(c,p,fee){c.lin={n:p.n,v:fee,w:abs()};demSign(c,fee);coachSign(c,p);const s=promOpen(c,'star');if(s&&p.o>=s.v)promEnd(c,s,1);const r=c.rec;if(!r.buy||fee>r.buy.v)r.buy={n:p.n,v:fee,s:S.season}}
-function onSell(c,p,v){if(v>0)c.lout={n:p.n,v,w:abs()};coachSell(c,p,v);const k=promOpen(c,'keep');if(k&&k.v===p.id)promEnd(c,k,0);const r=c.rec;if(v&&(!r.sale||v>r.sale.v))r.sale={n:p.n,v,s:S.season};const paid=p.paid??(p.home?0:null);if(paid==null)return;const d=v-paid;if(d>0&&(!r.good||d>r.good.d))r.good={n:p.n,d,a:paid,b:v,s:S.season};if(d<0&&(!r.bad||d<r.bad.d))r.bad={n:p.n,d,a:paid,b:v,s:S.season}}
+function onSign(c,p,fee){c.lin={n:p.n,v:fee,w:abs()};demSign(c,fee);dealPut(c,'b',p,fee);coachSign(c,p);const s=promOpen(c,'star');if(s&&p.o>=s.v)promEnd(c,s,1);const r=c.rec;if(!r.buy||fee>r.buy.v)r.buy={n:p.n,v:fee,s:S.season}}
+function onSell(c,p,v){if(v>0){c.lout={n:p.n,v,w:abs()};dealPut(c,'s',p,v)}coachSell(c,p,v);const k=promOpen(c,'keep');if(k&&k.v===p.id)promEnd(c,k,0);const r=c.rec;if(v&&(!r.sale||v>r.sale.v))r.sale={n:p.n,v,s:S.season};const paid=p.paid??(p.home?0:null);if(paid==null)return;const d=v-paid;if(d>0&&(!r.good||d>r.good.d))r.good={n:p.n,d,a:paid,b:v,s:S.season};if(d<0&&(!r.bad||d<r.bad.d))r.bad={n:p.n,d,a:paid,b:v,s:S.season}}
 function lifeMatch(c,op,won,lost,f,a,att,ev){const r=c.rec,x={o:TN(op),f,a,s:S.season},g=f-a;if(g>0&&(!r.bw||g>r.bw.f-r.bw.a))r.bw=x;if(g<0&&(!r.bl||g<r.bl.f-r.bl.a))r.bl=x;if(att&&(!r.att||att>r.att.v))r.att={v:Math.round(att),o:x.o,s:S.season};r.st=won?r.st+1:0;if(r.st>r.best){r.best=r.st;r.bs=S.season}
- for(const e of ev||[])if(e.t===c.id&&e.p){const s=r.sc[e.p]||(r.sc[e.p]={n:e.n,g:0});s.g++;if(s.g===50||s.g===100)news(`${s.n} הגיע ל-${s.g} שערים ב${TN(c.id)}.`,'good')}
+ for(const e of ev||[])if(e.t===c.id&&e.p){const s=r.sc[e.p]||(r.sc[e.p]={n:e.n,g:0});s.g++;if(s.g===50||s.g===100)news(`${s.n} הגיע ל-${s.g} שערים ב${TN(c.id)}.`,'good',c.id)}
  const d=promOpen(c,'derby');if(d&&won&&op===d.v)promEnd(c,d,1)}
 
 /* ---------- העיר סביב האצטדיון. עלות והכנסה לפי גודל המועדון ---------- */
@@ -27,7 +27,7 @@ const CITY={park:{n:'חניון',d:'כל אוהד שני מגיע ברכב',c:.7
 const cityCost=(c,k)=>{const l=(c.city[k]||{l:0}).l;return Math.max(.03,sz(c)*CITY[k].c)*(1+l*.5)*(S.own.bg==='land'?.75:1)};
 const cityInc=c=>Object.values(c.city||{}).reduce((s,x)=>s+x.v,0);
 function buildCity(c,k){if(c.build.some(b=>b.k==='ct:'+k))return'כבר בונים את זה.';if((c.city[k]||{l:0}).l>=3)return'הגעת לרמה המרבית.';const v=cityCost(c,k);if(v>c.cash)return'אין מספיק מזומן בקופה.';led(c,'build',-v);const w=CITY[k].w;c.build.push({k:'ct:'+k,w,tot:w,v:Math.max(.03,sz(c)*CITY[k].c)*CITY[k].v/CITY[k].c*(1+((c.city[k]||{l:0}).l)*.45)});onBuild(c);return'העבודות התחילו.'}
-function cityDone(c,b){const k=b.k.slice(3),x=c.city[k]||(c.city[k]={l:0,v:0});x.l++;x.v+=b.v;if(k==='zone')mo(c,5);news(`${CITY[k].n} נפתח ליד אצטדיון ${c.st}. יכניס ${fm(x.v)} בשנה.`,'good')}
+function cityDone(c,b){const k=b.k.slice(3),x=c.city[k]||(c.city[k]={l:0,v:0});x.l++;x.v+=b.v;if(k==='zone')mo(c,5);news(`${CITY[k].n} נפתח ליד אצטדיון ${c.st}. יכניס ${fm(x.v)} בשנה.`,'good',c.id)}
 function onBuild(c){const p=promOpen(c,'build');if(p)promEnd(c,p,1)}
 
 /* ---------- אקדמיה עם פנים ---------- */
@@ -45,8 +45,8 @@ function boySell(c,y,v){c.yth=c.yth.filter(x=>x!==y);led(c,'tin',v);c.exy.push({
 /* כל קיץ: בני 17 עולים, הילדים גדלים, מחזור חדש נכנס */
 function youthYear(c){const out=[],t=S.T[c.id];for(const y of[...c.yth]){y.age++;y.o=Math.min(y.p,Math.round(y.o+rf(2,4)+c.fac.acad*.2));if(y.age>=17){const p=boyUp(c,y);out.push(`${p.n} (${PNM[p.pos]}, פוטנציאל ${p.p>t.r+6?'גבוה מאוד':p.p>t.r?'טוב':'סביר'})`)}}
  const n=7+Math.ceil(c.fac.acad/2)+(megOn(c,'campus')?3:0);while(c.yth.length<n)c.yth.push(mkBoy(c,ri(14,15)));
- c.exy=c.exy.filter(y=>{y.age++;if(y.age<20)return true;const v=valOf({o:y.p-2,p:y.p,age:20,y:3});if(v>y.v*2.5)news(`זוכר את ${y.n}, הנער שמכרת ב-${fm(y.v)}? היום הוא שווה ${fm(v)}.`,'bad');return false});
- for(const k of S.life.kids)if(k.age===14&&!k.ac&&c===cur()){k.ac=1;c.yth.push(mkBoy(c,14,{n:k.n+' '+S.own.n.split(' ').slice(-1)[0],p:Math.round(clamp(t.r+rf(-5,10),30,95)),kin:1}));news(`${k.n}, מהילדים שלך, הצטרף לאקדמיה של ${TN(c.id)}. העיתונים כבר שואלים שאלות.`)}
+ c.exy=c.exy.filter(y=>{y.age++;if(y.age<20)return true;const v=valOf({o:y.p-2,p:y.p,age:20,y:3});if(v>y.v*2.5)news(`זוכר את ${y.n}, הנער שמכרת ב-${fm(y.v)}? היום הוא שווה ${fm(v)}.`,'bad',c.id);return false});
+ for(const k of S.life.kids)if(k.age===14&&!k.ac&&c===cur()){k.ac=1;c.yth.push(mkBoy(c,14,{n:k.n+' '+S.own.n.split(' ').slice(-1)[0],p:Math.round(clamp(t.r+rf(-5,10),30,95)),kin:1}));news(`${k.n}, מהילדים שלך, הצטרף לאקדמיה של ${TN(c.id)}. העיתונים כבר שואלים שאלות.`,'',c.id)}
  return out}
 
 /* ---------- החיים של הבעלים ---------- */
