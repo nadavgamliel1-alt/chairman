@@ -63,8 +63,8 @@ const roomT=c=>Math.max(0,Math.min(c.bud.tr,c.cash)),roomW=c=>c.bud.wage-wages(c
 const nope=(c,n)=>{const m=c.mgr;m.no=[n,...(m.no||[])].slice(0,8)};
 /* מטרה אחת, בשם. קודם שחקן אמיתי מהעולם, ואם אין מתאים אז מרשימת הסקאוטים */
 function target(c,cheap){const x=xi(c).filter(Boolean),no=c.mgr.no||[],mn={},lim=cheap||roomT(c)*1.25;for(const k of'GDMF')mn[k]=Math.min(99,...x.filter(p=>p.pos===k).map(p=>p.o));const wk=[...'DMFG'].sort((a,b)=>mn[a]-mn[b]),good=p=>p.o>mn[p.pos]&&!no.includes(p.n);
- for(const k of R()<.7?wk:shuf(wk)){const L=S.RP.filter(p=>p.pos===k&&good(p)&&!club(p.tm)&&p.o-c.rep<=9&&valOf(p)*1.4*dif().f<lim).sort((a,b)=>b.o-a.o).slice(0,6);while(L.length){const p=L.splice(ri(0,Math.min(2,L.length-1)),1)[0],had=c.mk.some(m=>m.n===p.n),m=offerReal(c,p),f=feeOf(m);if(!noBuy(c,m,0)&&f<=lim)return m;if(!had)c.mk=c.mk.filter(q=>q!==m)}
-  const m=c.mk.filter(p=>p.pos===k&&good(p)&&feeOf(p)<=lim&&!noBuy(c,p,0)).sort((a,b)=>b.o-a.o)[0];if(m)return m}}
+ for(const k of R()<.7?wk:shuf(wk)){const L=S.RP.filter(p=>p.pos===k&&good(p)&&!club(p.tm)&&p.o-c.rep<=9&&valOf(p)*1.4*dif().f<lim).sort((a,b)=>b.o-a.o+(fitP(c.mgr.sty,b)-fitP(c.mgr.sty,a))*2).slice(0,6);while(L.length){const p=L.splice(ri(0,Math.min(2,L.length-1)),1)[0],had=c.mk.some(m=>m.n===p.n),m=offerReal(c,p),f=feeOf(m);if(!noBuy(c,m,0)&&f<=lim)return m;if(!had)c.mk=c.mk.filter(q=>q!==m)}
+  const m=c.mk.filter(p=>p.pos===k&&good(p)&&feeOf(p)<=lim&&!noBuy(c,p,0)).sort((a,b)=>b.o-a.o+(fitP(c.mgr.sty,b)-fitP(c.mgr.sty,a))*2)[0];if(m)return m}}
 function askWeek(c){const m=c.mgr;if(!m||S.week>=YR||has(c,'ask'))return;const no=m.no||[],w=winOpen(),x=xi(c).filter(Boolean),o=[];
  if(R()>(w?.42:.1))return;
  const ext=c.P.filter(p=>p.loan==null&&p.y<=2&&p.age<34&&!no.includes('y'+p.id)&&(x.includes(p)||(p.age<=21&&p.p>S.T[c.id].r+2))).sort((a,b)=>a.y-b.y||b.o-a.o)[0];if(ext)o.push('ext');

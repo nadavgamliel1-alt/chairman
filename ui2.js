@@ -52,7 +52,7 @@ function hubT(c){const T=[],p=(g,t,s,a,x='',k='',y='')=>T.push([g,`<button class
  if(c.ceo){const l=c.ceo.log.filter(x=>x.s===S.season&&x.w===S.week).length;p(8,c.ceo.g==='f'?'המנכ"לית':'המנכ"ל',l?`${c.ceo.g==='f'?'סגרה':'סגר'} השבוע ${l===1?'החלטה אחת':l+' החלטות'}`:'שבוע שקט','hceo')}
  const N=nextNB(),nc=calls(c).length;if(S.nt&&S.nt.y===S.season&&S.week<=4)p(3,NTK[S.nt.k]+' נגמר',NTN[S.nt.win].n+' זכתה','tab','nat');else if(nc&&N&&N-S.week<=3)p(5,'פגרת נבחרות',`${wk(N-S.week)}, ${nc===1?'שחקן אחד יוצא':nc+' שחקנים יוצאים'}`,'tab','nat');
  if(bkOld())p(4,'לגבות את המשחק',S.bkp==null?'עוד לא גיבית':'הגיבוי האחרון: '+yy(S.bkp),'bk');
- if(!T.length)return'';const l=T.sort((a,b)=>a[0]-b[0]).map(x=>x[1]),op=(U.more||{}).hub||l.length<=6;return`<div class="wrap" style="padding-bottom:0"><div class="hub">${(op?l:l.slice(0,5)).join('')}${op?'':`<button class="hbt" data-a="more" data-x="hub"><b>עוד ${l.length-5}</b><small>להציג הכול</small></button>`}</div></div>`}
+ if(!T.length)return'';const l=T.sort((a,b)=>a[0]-b[0]).map(x=>x[1]),op=(U.more||{}).hub||l.length<=4;return`<div class="wrap" style="padding-bottom:0"><div class="hub">${(op?l:l.slice(0,3)).join('')}${op?'':`<button class="hbt" data-a="more" data-x="hub"><b>עוד ${l.length-3}</b><small>להציג הכול</small></button>`}</div></div>`}
 
 /* ---------- נבחרות ---------- */
 function natT(c){const nx=ntNext(),t=S.nt,f=k=>NTN[k].n,N=nextNB(),wr=(a,b,p)=>`<tr><td>${esc(a)}</td><td>${b}</td></tr>`;let mine='';
