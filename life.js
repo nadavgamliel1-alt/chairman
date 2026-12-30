@@ -16,7 +16,7 @@ function promEnd(c,p,ok){if(p.r)return;p.r=ok?1:-1;p.s=S.season;const x=PROM[p.k
 const promOpen=(c,k)=>c.prom.find(p=>p.k===k&&!p.r);
 
 /* ---------- יומן המועדון ---------- */
-function onSign(c,p,fee){c.lin={n:p.n,v:fee,w:abs()};coachSign(c,p);const s=promOpen(c,'star');if(s&&p.o>=s.v)promEnd(c,s,1);const r=c.rec;if(!r.buy||fee>r.buy.v)r.buy={n:p.n,v:fee,s:S.season}}
+function onSign(c,p,fee){c.lin={n:p.n,v:fee,w:abs()};demSign(c,fee);coachSign(c,p);const s=promOpen(c,'star');if(s&&p.o>=s.v)promEnd(c,s,1);const r=c.rec;if(!r.buy||fee>r.buy.v)r.buy={n:p.n,v:fee,s:S.season}}
 function onSell(c,p,v){if(v>0)c.lout={n:p.n,v,w:abs()};coachSell(c,p,v);const k=promOpen(c,'keep');if(k&&k.v===p.id)promEnd(c,k,0);const r=c.rec;if(v&&(!r.sale||v>r.sale.v))r.sale={n:p.n,v,s:S.season};const paid=p.paid??(p.home?0:null);if(paid==null)return;const d=v-paid;if(d>0&&(!r.good||d>r.good.d))r.good={n:p.n,d,a:paid,b:v,s:S.season};if(d<0&&(!r.bad||d<r.bad.d))r.bad={n:p.n,d,a:paid,b:v,s:S.season}}
 function lifeMatch(c,op,won,lost,f,a,att,ev){const r=c.rec,x={o:TN(op),f,a,s:S.season},g=f-a;if(g>0&&(!r.bw||g>r.bw.f-r.bw.a))r.bw=x;if(g<0&&(!r.bl||g<r.bl.f-r.bl.a))r.bl=x;if(att&&(!r.att||att>r.att.v))r.att={v:Math.round(att),o:x.o,s:S.season};r.st=won?r.st+1:0;if(r.st>r.best){r.best=r.st;r.bs=S.season}
  for(const e of ev||[])if(e.t===c.id&&e.p){const s=r.sc[e.p]||(r.sc[e.p]={n:e.n,g:0});s.g++;if(s.g===50||s.g===100)news(`${s.n} הגיע ל-${s.g} שערים ב${TN(c.id)}.`,'good')}
@@ -32,7 +32,7 @@ function onBuild(c){const p=promOpen(c,'build');if(p)promEnd(c,p,1)}
 
 /* ---------- אקדמיה עם פנים ---------- */
 const BTR=['עקשן','ביישן','מנהיג','ליצן','פרפקציוניסט','אמן כדור','רץ בלי סוף','קר רוח'];
-function mkBoy(c,age,x={}){const r=S.T[c.id].r,q=r-11+c.fac.acad*1.1+Math.min(4,c.bud.acad/Math.max(.02,sz(c))*8)+gs()*2,nat=R()<.85?S.T[c.id].c:pick(Object.keys(COUNTRY));return{id:S.nid++,n:mkName(nat),nat,pos:pick('GDDDMMMFFF'),age,o:Math.round(clamp(q-(17-age)*3,15,80)),p:Math.round(clamp(q+rf(5,17)+c.fac.acad*1.7,30,95)),a:rf(.1,.9),tr:pick(BTR),f:ri(1,9999),...x}}
+function mkBoy(c,age,x={}){const r=S.T[c.id].r,q=r-11+byL(c,'campus',[0,3,4.5,6])+c.fac.acad*1.1+Math.min(4,c.bud.acad/Math.max(.02,sz(c))*8)+gs()*2,nat=R()<.85?S.T[c.id].c:pick(Object.keys(COUNTRY));return{id:S.nid++,n:mkName(nat),nat,pos:pick('GDDDMMMFFF'),age,o:Math.round(clamp(q-(17-age)*3,15,80)),p:Math.round(clamp(q+rf(5,17)+c.fac.acad*1.7,30,95)),a:rf(.1,.9),tr:pick(BTR),f:ri(1,9999),...x}}
 const boyEst=(c,y)=>{const w=Math.max(2,10-c.staff.sct*1.3-(y.age-14)*1.6);return[Math.round(y.p-y.a*w),Math.round(y.p+(1-y.a)*w)]};
 const boyVal=y=>valOf({o:(y.o+y.p*1.4)/2.4,p:y.p,age:17,y:3})*.4;
 const boyCost=c=>Math.max(.002,sz(c)*.012);
@@ -44,7 +44,7 @@ function boyAct(c,id,k){const y=c.yth.find(x=>x.id===id);if(!y)return'';if(k==='
 function boySell(c,y,v){c.yth=c.yth.filter(x=>x!==y);led(c,'tin',v);c.exy.push({n:y.n,p:y.p,age:y.age,v})}
 /* כל קיץ: בני 17 עולים, הילדים גדלים, מחזור חדש נכנס */
 function youthYear(c){const out=[],t=S.T[c.id];for(const y of[...c.yth]){y.age++;y.o=Math.min(y.p,Math.round(y.o+rf(2,4)+c.fac.acad*.2));if(y.age>=17){const p=boyUp(c,y);out.push(`${p.n} (${PNM[p.pos]}, פוטנציאל ${p.p>t.r+6?'גבוה מאוד':p.p>t.r?'טוב':'סביר'})`)}}
- const n=7+Math.ceil(c.fac.acad/2);while(c.yth.length<n)c.yth.push(mkBoy(c,ri(14,15)));
+ const n=7+Math.ceil(c.fac.acad/2)+(megOn(c,'campus')?3:0);while(c.yth.length<n)c.yth.push(mkBoy(c,ri(14,15)));
  c.exy=c.exy.filter(y=>{y.age++;if(y.age<20)return true;const v=valOf({o:y.p-2,p:y.p,age:20,y:3});if(v>y.v*2.5)news(`זוכר את ${y.n}, הנער שמכרת ב-${fm(y.v)}? היום הוא שווה ${fm(v)}.`,'bad');return false});
  for(const k of S.life.kids)if(k.age===14&&!k.ac&&c===cur()){k.ac=1;c.yth.push(mkBoy(c,14,{n:k.n+' '+S.own.n.split(' ').slice(-1)[0],p:Math.round(clamp(t.r+rf(-5,10),30,95)),kin:1}));news(`${k.n}, מהילדים שלך, הצטרף לאקדמיה של ${TN(c.id)}. העיתונים כבר שואלים שאלות.`)}
  return out}
