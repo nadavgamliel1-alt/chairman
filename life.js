@@ -1,6 +1,6 @@
 // הבטחות לקהל, החיים של הבעלים, העיר סביב האצטדיון, נערי האקדמיה ויומן המועדון.
 const lk=(o,k,d)=>o[k]??(o[k]=d);
-function lifeInit(){lk(S,'life',{joy:60,biz:{},lux:{},mate:null,kids:[]});mateFix(S.life.mate);S.life.kids.forEach(k=>{k.f=k.f||ri(1,99999);k.g=k.g||pick(['f','m'])});S.my.forEach(clubLife)}
+function lifeInit(){venInit();lk(S,'life',{joy:60,biz:{},lux:{},mate:null,kids:[]});mateFix(S.life.mate);S.life.kids.forEach(k=>{k.f=k.f||ri(1,99999);k.g=k.g||pick(['f','m'])});S.my.forEach(clubLife)}
 function clubLife(c){lk(c,'prom',[]);lk(c,'city',{});lk(c,'exy',[]);lk(c,'rec',{sc:{},st:0,best:0});if(!c.yth){c.yth=[];while(c.yth.length<7)c.yth.push(mkBoy(c,ri(14,16)))}}
 
 /* ---------- הבטחות לקהל ---------- */

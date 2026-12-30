@@ -115,8 +115,12 @@ const CAU=[
 {t:'קרן לשחקני עבר',d:'שוער שהיה אגדה בשנות השמונים לא מצליח לשלם שכירות.',ok:c=>vetP(c),a:'הוא בכה בטלפון, ואז תיקן לך את עמידת הרגליים.'},
 {t:'קו חם לנוער',d:'"בלילות של הפסד הטלפון מצלצל יותר," סיפרה המנהלת.',ok:c=>runOf(c,2,lost),a:'הקו פתוח כל הלילה. על החולצה מופיע המספר.'},
 {t:'תזמורת הילדים צריכה כלים',d:'יש להם כינור אחד לשמונה כנרים.',a:'הם ניגנו את המנון המועדון. כמעט זיהית אותו.'}];
-function venGo(j,v){const V=VEN[j];S.W-=v;(S.ven=S.ven||[]).push({j,v,w:abs()+V.w});return`השקעת ${fm(v)}. תוצאות בעוד כ-${V.w} שבועות.`}
-function venWeek(){if(!S.ven||!S.ven.length)return;S.ven=S.ven.filter(x=>{if(abs()<x.w)return true;const V=VEN[x.j];if(!V)return false;if(R()<V.p){const r=x.v*V.m;S.W+=r;joy(5);news(`${V.t}: ${V.g} קיבלת ${fm(r)}.`,'good')}else{const r=x.v*.15;S.W+=r;joy(-4);news(`${V.t}: ${V.b} חזרו רק ${fm(r)}.`,'bad')}return false})}
+function venGo(j,v){const V=VEN[j];S.W-=v;(S.ven=S.ven||[]).push({j,v,w:abs()+V.w});return`השקעת ${fm(v)}. התוצאה בעוד ${V.w} שבועות. אפשר לעקוב תחת "אני", בלשונית "מיזמים".`}
+/* מיזמים שנגמרו: S.vlog האחרונים, S.vt סיכום של כולם */
+function venLog(j,v,r,ok,s=S.season,w=S.week){const T=S.vt=S.vt||{n:0,win:0,v:0,r:0};T.n++;T.v+=v;T.r+=r;if(ok)T.win++;(S.vlog=S.vlog||[]).unshift({j,v,r,ok:ok?1:0,s,w});S.vlog.length=Math.min(S.vlog.length,30)}
+/* שמירה ישנה: משחזר מהחדשות מיזמים שהסתיימו לפני שהיה מעקב */
+function venInit(){if(S.vlog)return;S.vlog=[];const num=m=>{const x=m.match(/€([\d.,]+)\s*(K|M)?/);if(!x)return 0;const n=+x[1].replace(/,/g,'');return/מיליארד/.test(m)?n*1000:x[2]==='M'?n:x[2]==='K'?n/1000:n/1e6};for(const n of[...S.news].reverse()){const j=VEN.findIndex(V=>n.m.startsWith(V.t+': '));if(j<0)continue;const V=VEN[j],ok=n.m.includes(V.g),r=num(n.m.slice(V.t.length+2+(ok?V.g:V.b).length));if(r>0)venLog(j,r/(ok?V.m:.15),r,ok,n.s,n.w)}}
+function venWeek(){if(!S.ven||!S.ven.length)return;S.ven=S.ven.filter(x=>{if(abs()<x.w)return true;const V=VEN[x.j];if(!V)return false;if(R()<V.p){const r=x.v*V.m;S.W+=r;joy(5);venLog(x.j,x.v,r,1);S.newVen=(S.newVen?S.newVen+" ":"")+`המיזם הצליח! ${V.t}: הרווחת ${fm(r-x.v)}.`;news(`${V.t}: ${V.g} קיבלת ${fm(r)}.`,'good')}else{const r=x.v*.15;S.W+=r;joy(-4);venLog(x.j,x.v,r,0);S.newVen=(S.newVen?S.newVen+" ":"")+`המיזם נכשל. ${V.t}: הפסדת ${fm(x.v-r)}.`;news(`${V.t}: ${V.b} חזרו רק ${fm(r)}.`,'bad')}return false})}
 
 /* ---------- החיים מחוץ למגרש ---------- */
 const kidA=(a,b)=>S.life.kids.find(k=>k.age>=a&&k.age<=b),mt1=()=>S.life.mate,spend=v=>S.W-=Math.min(S.W,v),gd=(x,m,f)=>x.g==='f'?f:m;
