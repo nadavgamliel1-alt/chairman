@@ -58,14 +58,17 @@ const tvOf=(t,pos)=>{const n=inLg(t.c,t.t).length;return COUNTRY[t.c].tv[t.t-1]*
 const homeG=t=>inLg(t.c,t.t).length-1;
 function forecast(c){const t=S.T[c.id],pos=posOf(c.id);const inc={gate:gateOf(c)*homeG(t),tv:tvOf(t,pos),spo:Object.values(c.spo).reduce((s,x)=>s+(x?x.v:0),0),merch:sz(c)*.28*(1+.18*c.fac.shop),city:cityInc(c)};if(c.wom&&c.wom.P)inc.wom=wInc(c);if(c.tv&&c.tv.l)inc.chan=tvInc(c);
  const out={wages:wages(c)+(c.mgr?c.mgr.w:0),staff:allStaff(c),upkeep:upkeep(c)*(1-.05*c.staff.cfo),acad:c.bud.acad,mkt:c.bud.mkt,interest:c.debt*irate(c)};if(c.ceo)out.staff+=ceoOut(c);out.staff+=netOut(c);if(inc.wom)out.wom=wOut(c);if(inc.chan)out.chan=tvOut(c);
- /* תפעול: משכורות עובדים, נסיעות, ימי משחק, ביטוחים. גדל עם המועדון */
- out.upkeep+=(inc.gate+inc.tv+inc.spo+inc.merch)*.16;
- const a=Object.values(inc).reduce((x,y)=>x+y,0),b=Object.values(out).reduce((x,y)=>x+y,0);return{inc,out,a,b,net:a-b}}
+ const a=Object.values(inc).reduce((x,y)=>x+y,0);
+ /* תפעול: רק מתוך העודף. מועדון שמפסיד לא משלם את זה, וזה אף פעם לא מכניס לגירעון */
+ out.upkeep+=clamp((a-Object.values(out).reduce((x,y)=>x+y,0))*.35,0,(inc.gate+inc.tv+inc.spo+inc.merch)*.08);
+ const b=Object.values(out).reduce((x,y)=>x+y,0);return{inc,out,a,b,net:a-b}}
 const irate=c=>.08-.01*c.staff.cfo;
 const revOf=c=>forecast(c).a;
 const facVal=c=>Object.keys(FAC).reduce((s,k)=>{for(let i=0;i<c.fac[k];i++)s+=FAC[k].c[i];return s},0);
 /* השווי לפי מרכיבים: סגל, הכנסות, מוניטין מהישגים, נכסים, והקופה פחות החוב */
-function valParts(c){const rev=revOf(c)*1.05;return{sq:c.P.concat(c.lo||[]).reduce((s,p)=>s+(p.loan!=null?0:valOf(p)),0)*.35,rev,br:rev*(c.br||0),as:c.cap*250/1e6+facVal(c)*.5+megVal(c)*.5,cash:c.cash-c.debt}}
+/* כמה הסגל שווה בתוך שווי המועדון. מחיר השוק של שחקן נמוך יותר, אבל המועדון לא נהיה זול בגלל זה */
+const sqK=o=>clamp(3*Math.pow(1.17,Math.min(o,86)-65)/vBase(Math.min(o,86)),1,2.8),sqV=p=>valOf(p)*sqK(p.o);
+function valParts(c){const rev=revOf(c)*1.05;return{sq:c.P.concat(c.lo||[]).reduce((s,p)=>s+(p.loan!=null?0:sqV(p)),0)*.35,rev,br:rev*(c.br||0),as:c.cap*250/1e6+facVal(c)*.5+megVal(c)*.5,cash:c.cash-c.debt}}
 const clubVal=c=>Math.max(.05,Object.values(valParts(c)).reduce((a,b)=>a+b,0));
 function led(c,k,v){c.cash+=v;c.led[k]=(c.led[k]||0)+v}
 const LN={gate:'כרטיסים',tv:'זכויות שידור',spo:'ספונסרים',merch:'מוצרים',city:'נדל"ן סביב האצטדיון',prize:'פרסים',tin:'מכירת שחקנים',tout:'רכש שחקנים',wages:'שכר שחקנים ומאמן',staff:'הנהלה',upkeep:'תפעול ותחזוקה',acad:'אקדמיה',mkt:'שיווק',build:'בנייה',interest:'ריבית',own:'הבעלים (הזרמות ומשיכות)',loan:'הלוואות',misc:'אחר',wom:'קבוצת הנשים',chan:'ערוץ המועדון',tax:'מס חברות'};
@@ -73,7 +76,7 @@ const LN={gate:'כרטיסים',tv:'זכויות שידור',spo:'ספונסרי
 /* ---------- עולם ---------- */
 const kitOf=(n,k)=>{if(k)return{a:COL[k[0]],b:COL[k[1]],p:k[2]};let h=7;for(const x of n)h=(h*31+x.charCodeAt(0))>>>0;const a=['R','B','G','Y','K','S','M','O','P'][h%9];return{a:COL[a],b:a==='Y'||a==='O'?COL.K:COL.W,p:'pvchsx'[(h>>4)%6]}};
 function newWorld(own){for(const k in preview)delete preview[k];const bg=BACK.find(b=>b.id===own.bg);
- own.inc=bg.inc;S={v:1,season:2026,week:0,own,W:bg.w,T:[],L:{},cup:{},eu:{},my:[],cur:0,nv:1,ec:1,inbox:[],news:[],log:[],tro:[],ach:{},nid:1,neg:{},champs:[]};
+ own.inc=bg.inc;S={v:1,season:2026,week:0,own,W:bg.w,T:[],L:{},cup:{},eu:{},my:[],cur:0,nv:1,ec:2,inbox:[],news:[],log:[],tro:[],ach:{},nid:1,neg:{},champs:[]};
  for(const c in CLUBS)CLUBS[c].forEach((str,i)=>str.split('|').forEach(s=>{const[n,r,k]=s.split(':');S.T.push({id:S.T.length,n,c,t:i+1,r:+r,b:+r,k:kitOf(n,k),s:[0,0,0,0,0,0,0]})}));
  S.il=2;extraInit();lifeInit();S.RP=realList();S.euq=qualify(true);woInit();startSeason();return S}
 /* מי משחק באירופה: לפי הטבלה הסופית בכל מדינה. כמה מקומות לאלופות, ואחריהם לאירופית. 32 בכל מפעל */
@@ -204,9 +207,11 @@ function freshNames(){if(S.nv)return;S.nv=1;const f=new Set,l=new Set;for(const 
 /* שמירות שבהן מועדון שלך הורד מליגת האלופות כי היה לך שם עוד מועדון: מחזירים לו את המקום ואת הפרש המענק */
 function fixEu(){const w=S.euw,q=S.euq;if(!w||!q||!(S.over||S.week<EUG[0]))return;const up=x=>w[x]>0&&w[x]<=EUQN[S.T[x].c];for(const c of S.my){const a=c.id;if(!q[2].includes(a)||!up(a))continue;const b=q[1].find(x=>!up(x)&&!club(x));if(b==null)continue;const sw=(l1,l2)=>{l1[l1.indexOf(b)]=a;l2[l2.indexOf(a)]=b};sw(q[1],q[2]);if(!S.over){const g=(k,x)=>S.eu[k].G.find(g=>g.includes(x)),g1=g(1,b),g2=g(2,a);if(g1&&g2)sw(g1,g2)}led(c,'prize',euPrize[1].in-euPrize[2].in);const r=S.over&&S.rec&&S.rec.l.find(r=>r.id===a);if(r)r.eu=1;news(`תיקון: ${TN(a)} סיימה במקום ${w[a]} ותשחק בליגת האלופות. הפרש המענק, ${fm(euPrize[1].in-euPrize[2].in)}, נכנס לקופה.`,'good',a)}}
 /* שמירות מלפני תיקון הכלכלה: כל חוזה ומחיר עוברים לסולם החדש, פעם אחת */
-function ecoFix(){if(S.ec)return;S.ec=1;const ow=(p,t)=>.6*Math.pow(1.162,p.o-65)*(t.t===1?COUNTRY[t.c].wm:1),fw=(p,t)=>p.w*=wageOf(p.o,t)/ow(p,t),ov=o=>3*Math.pow(1.17,o-65);
+/* תיקון: שווי הסגל בתוך שווי המועדון חוזר למה שהיה לפני שינוי המחירים */
+function ecoFix(){ecoFix1();if(S.ec>1)return;S.ec=2;for(const c of S.my){const q=c.P.reduce((s,p)=>s+valOf(p),0),v0=clubVal(c);if(c.vp&&c.vp.sq&&q)c.vp.sq*=c.P.reduce((s,p)=>s+sqV(p),0)/q;if(c.vp)c.start=Math.max(.05,Object.values(c.vp).reduce((a,b)=>a+b,0));if(c.trk&&c.trk.length)c.trk=[[c.trk[0][0],r3(c.start||v0),...c.trk[0].slice(2)]];news(`תיקון בחישוב השווי: ${TN(c.id)} שווה עכשיו ${fm(v0)}. הוצאות התפעול נגבות מעכשיו רק מעודף, ולא בעונה של הפסד.`,'good',c.id)}}
+function ecoFix1(){if(S.ec)return;S.ec=1;const ow=(p,t)=>.6*Math.pow(1.162,p.o-65)*(t.t===1?COUNTRY[t.c].wm:1),fw=(p,t)=>p.w*=wageOf(p.o,t)/ow(p,t),ov=o=>3*Math.pow(1.17,o-65);
  for(const c of S.my){const t=S.T[c.id],w0=wages(c),a0=c.P.reduce((s,p)=>s+valOf(p)*ov(p.o)/vBase(p.o),0);c.P.forEach(p=>fw(p,t));(c.lo||[]).forEach(p=>fw(p,t));(c.mk||[]).forEach(p=>{fw(p,t);if(p.fee)p.fee*=vBase(p.o)/ov(p.o)});const k=wages(c)/Math.max(w0,1e-6);if(c.bud)c.bud.wage*=k;if(c.vp&&c.vp.sq)c.vp.sq*=c.P.reduce((s,p)=>s+valOf(p),0)/Math.max(a0,1e-6);
-  S.inbox=S.inbox.filter(i=>!(i.c===c.id&&(i.t==='sell'||i.t==='cla')));news(`כללי שכר חדשים באירופה: השכר ב${TN(c.id)} ירד ב-${Math.round((1-k)*100)}%, מחירי השחקנים ירדו, ומעכשיו נרשמות גם הוצאות תפעול.`,'',c.id)}
+  S.inbox=S.inbox.filter(i=>!(i.c===c.id&&(i.t==='sell'||i.t==='cla')));news(`כללי שכר חדשים באירופה: השכר ב${TN(c.id)} ירד ב-${Math.round((1-k)*100)}%, וגם מחירי השחקנים ירדו.`,'',c.id)}
  (S.RP||[]).forEach(p=>p.w=wageOf(p.o,S.T[p.tm]))}
 function migrate(){newsInit();S.my.forEach(brandInit);S.my.forEach(megInit);S.my.forEach(womInit);freshNames();fixEu();extraInit();S.my.forEach(c=>c.mgr&&coa(c.mgr));if(!S.riv){S.riv={};S.my.forEach(rivInit)}lifeInit();S.my.forEach(musInit);if((S.il||0)<2&&S.RP){const N4=['בני סכנין','מ.ס. אשדוד','מכבי בני ריינה','הפועל פתח תקווה'];const k=new Set(S.RP.map(p=>p.n));S.my.forEach(c=>[c.P,c.lo,c.mk].forEach(l=>l.forEach(p=>p.real&&k.add(p.n))));S.RP.push(...realList().filter(p=>S.T[p.tm].c==='isr'&&(!S.il||N4.includes(TN(p.tm)))&&!k.has(p.n)&&!club(p.tm)))}woInit();S.il=2;if(S.RP)return ecoFix();S.RP=realList();ecoFix();for(const c of S.my){c.P=blend(c.P,realOf(c.id));S.RP=S.RP.filter(p=>p.tm!==c.id);c.mk=market(c);S.inbox=S.inbox.filter(i=>i.t!=='req')}}
 
@@ -221,7 +226,7 @@ const preview={};
 function look(id){const k=S.season+'-'+S.week+'-'+id;if(!preview[k]){const c=makeClub(id);const t=S.T[id];preview[k]={c,ask:Math.max(.12,clubVal(c)*(t.r>=82?1.6:1.2))}}return preview[k]}
 const askP=id=>look(id).ask*relK(id)*((S.neg[id]||{}).f||1);
 const canOwn=id=>!club(id)&&!S.my.some(c=>S.T[c.id].c===S.T[id].c);
-function estAsk(t){const c=commOf(t.r);return Math.max(.12,(21*vBase(t.r-1)*.37+(c*.8+COUNTRY[t.c].tv[t.t-1]+attOf(t.r,t.c)*1000*px(t)*homeG(t)/1e6*.95)*1.05)*(t.r>=82?1.6:1.2))}
+function estAsk(t){const c=commOf(t.r);return Math.max(.12,(21*vBase(t.r-1)*sqK(t.r-1)*.37+(c*.8+COUNTRY[t.c].tv[t.t-1]+attOf(t.r,t.c)*1000*px(t)*homeG(t)/1e6*.95)*1.05)*(t.r>=82?1.6:1.2))}
 function bidClub(id,pc){const n=S.neg[id]=S.neg[id]||{f:1,t:0};const price=askP(id)*pc;if(price>S.W)return{ok:0,m:'אין לך מספיק הון אישי לסכום הזה.'};if(n.ban>S.season*100+S.week)return{ok:0,m:'הבעלים עזבו את השולחן. חזור בעוד כמה שבועות.'};
  if(pc>=1||R()<(pc>=.9?.55:pc>=.8?.28:.08)){S.W-=price;adopt(look(id).c,price);return{ok:1,m:`העסקה נחתמה. ${TN(id)} שלך תמורת ${fm(price)}.`}}
  n.t++;n.f*=1.04;if(n.t>=3){n.ban=S.season*100+S.week+6;n.t=0;return{ok:0,m:'הבעלים נעלבו ועזבו את השולחן.'}}return{ok:0,m:`ההצעה נדחתה. המחיר עלה ל-${fm(askP(id))}.`}}
