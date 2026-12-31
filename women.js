@@ -65,8 +65,8 @@ function womYear(c){const w=c.wom;if(!w||!w.P)return null;const pos=wPos(c),t=w.
  const G=girlYear(c);r.kids=G.map(p=>p.n);if(G.length)news(`${G.length===1?'עלתה':'עלו'} לקבוצת הנשים מהאקדמיה: ${r.kids.join(', ')}.`,'good',c.id);for(const[k,n]of[['G',2],['D',5],['M',5],['F',4]])while(w.P.filter(p=>p.pos===k).length<n)w.P.push(wP(c,k,wR(w)-5+rf(-3,3),ri(18,27)));if(w.P.length>22)w.P=w.P.sort((a,b)=>b.o+b.p*.4-a.o-a.p*.4).slice(0,22);return r}
 function womBuy(c,id){const w=c.wom,p=w.mk.find(p=>p.id===id);if(!p)return'היא כבר חתמה במקום אחר.';if(!womOpen())return'חלון ההעברות סגור.';if(p.fee>c.cash)return'אין מספיק בקופה.';if(w.P.length>=24)return'הסגל מלא. קודם צריך למכור.';led(c,'wom',-p.fee);w.led-=p.fee;w.mk=w.mk.filter(x=>x!==p);const{fee,...q}=p;w.P.push(q);if(q.o>=wR(w)+2)wFan(c,2);news(`${p.n} חתמה בקבוצת הנשים של ${TN(c.id)} תמורת ${fm(fee)}.`,'',c.id);return`${p.n} חתמה.`}
 function womSell(c,id,k=.75){const w=c.wom,p=w.P.find(p=>p.id===id);if(!p)return'';if(k<1&&!womOpen())return'חלון ההעברות סגור.';if(w.P.length<=14)return'הסגל קצר מדי בשביל למכור.';const v=wFee(c,p)*k,s=wStar(w)===p;led(c,'wom',v);w.led+=v;w.P=w.P.filter(x=>x!==p);if(s)wFan(c,-4);news(`${p.n} נמכרה מקבוצת הנשים של ${TN(c.id)} תמורת ${fm(v)}.`,'',c.id);return`${p.n} נמכרה תמורת ${fm(v)}.`}
-/* שמירה ישנה: מי שכבר לקח את הרישיון מקבל קבוצה מוכנה */
-function womInit(c){if(c.wom&&!c.wom.P){c.wom=null;womStart(c,1)}if(c.wom&&!c.wom.yth)wFillG(c)}
+/* קבוצת הנשים בוטלה במשחק. מה שהיה נשמר בצד ב-c.wz, ושום דבר לא קורא אותו */
+function womInit(c){const w=c.wom;S.inbox=S.inbox.filter(i=>!(i.c===c.id&&(i.t==='xv'&&XV[i.d.k]&&(XV[i.d.k].g==='w'||i.d.k==='wtv')||i.t==='ev'&&i.d.k==='women'||i.t==='pc'&&JSON.stringify(i.d).includes('"woman"'))));if(!w)return;c.wom=null;if(w.P){c.wz=w;news(`קבוצת הנשים של ${TN(c.id)} נסגרה. אין יותר הוצאות עליה.`,'',c.id)}}
 
 /* ---------- ערוץ המועדון ---------- */
 /* c.tv: l רמה, z הגודל שבו נבנה, a כמה חושפים, b שבועות בנייה */
